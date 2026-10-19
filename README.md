@@ -1,4 +1,4 @@
-# AI-Powered Portfolio Generator
+# AI Portfolio Builder
 
 Initial project foundation for a Flask-based portfolio generator. This stage includes the application shell, landing page, and normalized PostgreSQL schema.
 
