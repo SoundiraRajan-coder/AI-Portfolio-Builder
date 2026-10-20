@@ -27,15 +27,21 @@
         <nav class="builder-topbar" aria-label="Builder navigation">
             <a class="brand" href="{{ url_for('main.dashboard') }}">
                 <span class="brand-mark" aria-hidden="true">AI</span>
-                <span>AI Portfolio Builder</span>
+                <span class="brand-title-full">AI Portfolio Builder</span>
+                <span class="brand-title-mobile">AI Builder</span>
             </a>
             <div class="topbar-actions">
                 <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Toggle theme" title="Switch theme">
                     <i class="fa-solid fa-moon"></i>
                 </button>
-                <span class="save-state-badge" id="save-state" data-state="idle">Draft Saved</span>
-                <a class="btn-secondary" href="{{ url_for('main.dashboard') }}">
-                    <i class="fa-solid fa-arrow-left"></i> Exit to Dashboard
+                <span class="save-state-badge" id="save-state" data-state="idle">
+                    <span class="badge-text-full">Draft Saved</span>
+                    <span class="badge-text-mobile">Saved</span>
+                </span>
+                <a class="btn-secondary btn-exit-dashboard" href="{{ url_for('main.dashboard') }}" title="Exit to Dashboard">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span class="exit-label-full">Exit to Dashboard</span>
+                    <span class="exit-label-mobile">Exit</span>
                 </a>
             </div>
         </nav>
@@ -74,15 +80,18 @@
         <div class="wizard-steps-nav" role="tablist" aria-label="Builder steps">
             <button type="button" class="wizard-step-tab is-active" data-step-button="profile" onclick="if(window.showStep) showStep('profile')">
                 <span class="step-num">1</span>
-                <span>Profile &amp; Identity</span>
+                <span class="step-label-full">Profile &amp; Identity</span>
+                <span class="step-label-mobile">Profile</span>
             </button>
             <button type="button" class="wizard-step-tab" data-step-button="professional" onclick="if(window.showStep) showStep('professional')">
                 <span class="step-num">2</span>
-                <span>Technical Arsenal</span>
+                <span class="step-label-full">Technical Arsenal</span>
+                <span class="step-label-mobile">Arsenal</span>
             </button>
             <button type="button" class="wizard-step-tab" data-step-button="portfolio" onclick="if(window.showStep) showStep('portfolio')">
                 <span class="step-num">3</span>
-                <span>AI Directives</span>
+                <span class="step-label-full">AI Directives</span>
+                <span class="step-label-mobile">Directives</span>
             </button>
         </div>
 

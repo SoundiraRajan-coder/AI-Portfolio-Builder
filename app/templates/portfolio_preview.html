@@ -436,16 +436,86 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
+    .btn-text-mobile {
+      display: none;
+    }
+    .btn-text-full {
+      display: inline;
+    }
+    .btn-text-desktop {
+      display: inline;
+    }
+
     @media (max-width: 768px) {
-      .ai-sidebar {
-        position: fixed;
-        right: 0;
-        top: 56px;
-        width: 100%;
-        height: calc(100vh - 56px);
+      .preview-toolbar {
+        height: 52px;
+        padding: 0 10px;
+        overflow: hidden;
+        flex-wrap: nowrap;
+      }
+      .toolbar-left, .toolbar-right {
+        gap: 6px;
+        flex-wrap: nowrap;
+        flex-shrink: 0;
+      }
+      .btn-action {
+        padding: 6px 10px;
+        font-size: 0.78rem;
+        gap: 5px;
+        white-space: nowrap;
+      }
+      .btn-text-full {
+        display: none !important;
+      }
+      .btn-text-mobile {
+        display: inline !important;
       }
       .preview-title {
-        display: none;
+        display: none !important;
+      }
+      .ai-sidebar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        top: 52px;
+        width: 100%;
+        max-width: 100%;
+        height: calc(100vh - 52px);
+        z-index: 60;
+      }
+      .ai-sidebar.collapsed {
+        margin-right: 0;
+        transform: translateX(100%);
+        pointer-events: none;
+      }
+      .workspace-container {
+        height: calc(100vh - 52px);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .preview-toolbar {
+        height: 50px;
+        padding: 0 8px;
+        gap: 4px;
+      }
+      .toolbar-left, .toolbar-right {
+        gap: 4px;
+      }
+      .btn-action {
+        padding: 6px 8px;
+        font-size: 0.74rem;
+        gap: 4px;
+      }
+      .btn-text-desktop {
+        display: none !important;
+      }
+      .ai-sidebar {
+        top: 50px;
+        height: calc(100vh - 50px);
+      }
+      .workspace-container {
+        height: calc(100vh - 50px);
       }
     }
   </style>
@@ -454,20 +524,26 @@
   <!-- Top Navigation Controls -->
   <nav class="preview-toolbar" aria-label="Portfolio preview controls">
     <div class="toolbar-left">
-      <a class="btn-action btn-secondary" href="{{ url_for('portfolios.builder', portfolio_id=portfolio.id) }}">
-        <i class="fa-solid fa-arrow-left"></i> Back to Editor
+      <a class="btn-action btn-secondary" href="{{ url_for('portfolios.builder', portfolio_id=portfolio.id) }}" title="Back to Editor">
+        <i class="fa-solid fa-arrow-left"></i>
+        <span class="btn-text-full">Back to Editor</span>
+        <span class="btn-text-mobile">Back</span>
       </a>
       <span class="preview-title">{{ portfolio.name or 'Portfolio' }} <span class="preview-badge">Live Preview</span></span>
     </div>
     <div class="toolbar-right">
-      <button id="toggle-sidebar-btn" class="btn-action btn-ai-toggle" type="button" title="Toggle AI Copilot Sidebar">
-        <i class="fa-solid fa-code"></i> Copilot Assistant
+      <button id="toggle-sidebar-btn" class="btn-action btn-ai-toggle" type="button" title="Toggle AI Copilot Assistant">
+        <i class="fa-solid fa-code"></i>
+        <span class="btn-text-full">Copilot Assistant</span>
+        <span class="btn-text-mobile">Copilot</span>
       </button>
-      <a class="btn-action btn-secondary" href="{{ url_for('portfolios.preview_content', portfolio_id=portfolio.id) }}" target="_blank" rel="noopener" title="Open pure standalone portfolio in a new tab">
-        <i class="fa-solid fa-arrow-up-right-from-square"></i> Open in New Tab
+      <a class="btn-action btn-secondary" href="{{ url_for('portfolios.preview_content', portfolio_id=portfolio.id) }}" target="_blank" rel="noopener" title="Open pure standalone portfolio in a new tab" aria-label="Open in New Tab">
+        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+        <span class="btn-text-desktop">Open in New Tab</span>
       </a>
-      <a class="btn-action btn-primary" href="{{ url_for('portfolios.download_portfolio', portfolio_id=portfolio.id) }}" title="Download complete standalone HTML, CSS, and assets package as a ZIP">
-        <i class="fa-solid fa-download"></i> Download ZIP
+      <a class="btn-action btn-primary" href="{{ url_for('portfolios.download_portfolio', portfolio_id=portfolio.id) }}" title="Download complete standalone HTML, CSS, and assets package as a ZIP" aria-label="Download ZIP">
+        <i class="fa-solid fa-download"></i>
+        <span class="btn-text-desktop">Download ZIP</span>
       </a>
     </div>
   </nav>

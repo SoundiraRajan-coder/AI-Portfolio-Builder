@@ -1,3 +1,11 @@
+
+/* Responsive Builder Helpers */
+.brand-title-mobile,
+.badge-text-mobile,
+.exit-label-mobile,
+.step-label-mobile {
+    display: none;
+}
 /* Builder Shell Layout */
 .builder-shell {
     padding-bottom: 90px;
@@ -1011,3 +1019,182 @@ html[data-theme="light"] .ai-stage-item.is-active {
 }
 
 
+
+@media (max-width: 768px) {
+    .repeatable-card-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+}
+
+@media (max-width: 640px) {
+    .brand-title-full,
+    .badge-text-full,
+    .exit-label-full,
+    .step-label-full {
+        display: none !important;
+    }
+    .brand-title-mobile,
+    .badge-text-mobile,
+    .exit-label-mobile,
+    .step-label-mobile {
+        display: inline !important;
+    }
+
+    .builder-shell {
+        padding-bottom: 60px;
+    }
+
+    .builder-topbar {
+        padding: 12px 0;
+        margin-bottom: 20px;
+        gap: 8px;
+    }
+
+    .builder-topbar .brand {
+        font-size: 0.95rem;
+        gap: 8px;
+    }
+
+    .builder-topbar .brand-mark {
+        width: 30px;
+        height: 30px;
+        font-size: 0.85rem;
+    }
+
+    .topbar-actions {
+        gap: 6px;
+    }
+
+    .save-state-badge {
+        padding: 4px 8px;
+        font-size: 0.68rem;
+    }
+
+    .btn-exit-dashboard {
+        padding: 5px 9px;
+        font-size: 0.76rem;
+        gap: 4px;
+    }
+
+    .builder-header-wrap {
+        margin-bottom: 22px;
+    }
+
+    .builder-header-wrap h1 {
+        font-size: 1.55rem;
+        line-height: 1.25;
+        margin-bottom: 6px;
+    }
+
+    .builder-header-wrap p {
+        font-size: 0.88rem;
+    }
+
+    .wizard-steps-nav {
+        gap: 4px;
+        padding: 4px;
+        margin-bottom: 20px;
+    }
+
+    .wizard-step-tab {
+        flex-direction: column;
+        gap: 4px;
+        padding: 8px 4px;
+        font-size: 0.72rem;
+        text-align: center;
+        border-radius: var(--radius-sm);
+    }
+
+    .wizard-step-tab .step-num {
+        width: 20px;
+        height: 20px;
+        font-size: 0.7rem;
+    }
+
+    .builder-panel-card {
+        padding: 18px 14px;
+    }
+
+    .panel-title-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        margin-bottom: 20px;
+        padding-bottom: 14px;
+    }
+
+    .panel-title-row h2 {
+        font-size: 1.22rem;
+    }
+
+    .repeatable-card {
+        padding: 16px 12px;
+        margin-bottom: 16px;
+    }
+
+    .repeatable-card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .repeatable-card-actions {
+        align-self: flex-end;
+    }
+
+    .step-actions-footer {
+        flex-direction: column-reverse;
+        gap: 12px;
+        margin-top: 24px;
+        padding-top: 18px;
+    }
+
+    .step-actions-footer > * {
+        width: 100%;
+    }
+
+    .step-actions-footer div:empty {
+        display: none;
+    }
+
+    .step-actions-footer button,
+    .step-actions-footer a {
+        width: 100%;
+        justify-content: center;
+        text-align: center;
+        padding: 12px 18px;
+    }
+
+    .upload-dropzone-box {
+        padding: 16px 12px;
+    }
+
+    .upload-btn-row {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .ai-gen-modal {
+        padding: 14px;
+    }
+
+    .ai-gen-card {
+        padding: 24px 16px 20px;
+        border-radius: 18px;
+    }
+
+    .ai-gen-orb-wrap {
+        width: 68px;
+        height: 68px;
+        margin-bottom: 16px;
+    }
+
+    .ai-gen-title {
+        font-size: 1.25rem;
+    }
+
+    .ai-stage-tracker {
+        width: 100%;
+    }
+}

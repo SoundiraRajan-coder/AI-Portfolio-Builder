@@ -793,7 +793,12 @@ def generate_creative_portfolio_html(wizard_data: dict, design_prompt: str) -> s
         "=== IMPLEMENTATION STANDARDS ===\n"
         "1. COMPLETE STANDALONE HTML: Output a valid, fully closed `<!DOCTYPE html><html lang=\"en\" class=\"scroll-smooth\"><head>...<style>...</style></head><body class=\"min-h-screen antialiased font-['DM_Sans',sans-serif]\">...</body></html>` document.\n"
         "2. ZERO DUMMY / EMPTY BUTTONS: Only render link buttons when actual URLs exist in user data.\n"
-        "3. RESPONSIVENESS: Clean on mobile (375px), tablet (768px), and desktop (1280px+)."
+        "3. MOBILE-FIRST RESPONSIVENESS (320px - 420px FIRST):\n"
+        "   - The portfolio MUST render flawlessly on mobile viewports (360px - 412px) with ZERO horizontal overflow.\n"
+        "   - Use responsive padding: `p-4 sm:p-8 lg:p-10` and `px-4 sm:px-6 lg:px-8`.\n"
+        "   - Multi-column grids must collapse to single column on mobile (`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3` or `grid grid-cols-1 lg:grid-cols-12`).\n"
+        "   - In the contact section, ensure email addresses and URLs have `break-all` / `break-words` so long emails (e.g. user@college.ac.in) never overflow containers.\n"
+        "   - Hero profile photo must be responsive: `w-44 h-44 sm:w-64 sm:h-64 md:w-80 md:h-80 mx-auto lg:mx-0`."
     )
 
     client = _get_gemini_client(api_key)
@@ -878,8 +883,9 @@ def edit_portfolio_html_with_ai(current_html: str, user_instruction: str, wizard
         "   - If the user DOES explicitly request a theme change:\n"
         "     * Re-theme the ENTIRE page: body background, navbar, hero glow orbs, card backgrounds, borders, gradient titles, badges, and button styles to match that exact aesthetic.\n"
         "     * For 'milk green' / 'mint green': Use background `#04150e` / `#061d14`, card background `bg-[#0a2c20]/70 backdrop-blur-xl border border-emerald-400/30`, gradients `from-emerald-300 via-teal-200 to-green-300`, glow effects `shadow-emerald-500/20`.\n\n"
-        "2. LAYOUT & CONTAINER INTEGRITY (CRITICAL):\n"
+        "2. LAYOUT & RESPONSIVE INTEGRITY (CRITICAL):\n"
         "   - PRESERVE container wrappers (`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8`) and responsive grid structures (`grid grid-cols-1 lg:grid-cols-12 gap-8 items-center`, `grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3`).\n"
+        "   - MOBILE FIRST: Never introduce fixed pixel widths (>300px) that cause horizontal blowout on phones. Ensure all cards use responsive padding (`p-4 sm:p-8`) and long strings/emails use `break-all` / `break-words`.\n"
         "   - NEVER collapse multi-column grids into an unstyled block, and never remove `aspect-video` or `object-cover` from image containers.\n"
         "   - PRESERVE all section IDs (`#hero`, `#about`, `#skills`, `#projects`, `#experience`, `#education`, `#contact`) and navbar links.\n\n"
         "3. PROJECT PHOTOS & IMAGES (CRITICAL - NO RANDOM OR ROTATING IMAGES):\n"
@@ -1060,7 +1066,27 @@ def _extract_and_sanitize_html(text: str) -> str:
     theme_styles = (
         '<style>\n'
         '  html { scroll-behavior: smooth; }\n'
+        '  html, body {\n'
+        '    overflow-x: hidden !important;\n'
+        '    max-width: 100vw !important;\n'
+        '    width: 100% !important;\n'
+        '  }\n'
+        '  *, *::before, *::after {\n'
+        '    box-sizing: border-box;\n'
+        '  }\n'
         '  h1, h2, h3 { text-wrap: balance; }\n'
+        '  p, span, a, h1, h2, h3, h4, h5, h6, li, pre, code {\n'
+        '    overflow-wrap: break-word !important;\n'
+        '    word-break: break-word !important;\n'
+        '  }\n'
+        '  a[href^="mailto:"], a[href^="tel:"], .break-anywhere {\n'
+        '    overflow-wrap: anywhere !important;\n'
+        '    word-break: break-all !important;\n'
+        '  }\n'
+        '  img, video, canvas, svg {\n'
+        '    max-width: 100% !important;\n'
+        '    height: auto;\n'
+        '  }\n'
         '  .glass-card, [class*="glass"] {\n'
         '    backdrop-filter: blur(16px);\n'
         '    -webkit-backdrop-filter: blur(16px);\n'
@@ -1096,6 +1122,26 @@ def _extract_and_sanitize_html(text: str) -> str:
         '  .reveal-on-scroll.is-visible {\n'
         '    opacity: 1 !important;\n'
         '    transform: translateY(0) !important;\n'
+        '  }\n'
+        '  @media (max-width: 640px) {\n'
+        '    .p-8, .p-10, .p-12, .p-16 {\n'
+        '      padding: 1.25rem !important;\n'
+        '    }\n'
+        '    .px-8, .px-10, .px-12, .px-16 {\n'
+        '      padding-left: 1rem !important;\n'
+        '      padding-right: 1rem !important;\n'
+        '    }\n'
+        '    .py-12, .py-16, .py-20, .py-24 {\n'
+        '      padding-top: 2.25rem !important;\n'
+        '      padding-bottom: 2.25rem !important;\n'
+        '    }\n'
+        '    .gap-8, .gap-10, .gap-12 {\n'
+        '      gap: 1.25rem !important;\n'
+        '    }\n'
+        '    .text-4xl, .text-5xl, .text-6xl {\n'
+        '      font-size: 2rem !important;\n'
+        '      line-height: 1.25 !important;\n'
+        '    }\n'
         '  }\n'
         '</style>'
     )

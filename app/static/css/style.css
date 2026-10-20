@@ -37,6 +37,9 @@
 html {
     scroll-behavior: smooth;
     color-scheme: dark;
+    overflow-x: hidden;
+    width: 100%;
+    max-width: 100%;
 }
 
 .is-hidden {
@@ -520,6 +523,27 @@ h1, h2, h3, h4 {
     }
     .bento-grid {
         grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .page-shell {
+        width: calc(100% - 20px);
+    }
+    .topbar {
+        padding: 14px 0;
+    }
+    .brand {
+        font-size: 1.02rem;
+        gap: 8px;
+    }
+    .brand-mark {
+        width: 32px;
+        height: 32px;
+        font-size: 0.9rem;
+    }
+    .topbar-actions {
+        gap: 10px;
     }
 }
 
