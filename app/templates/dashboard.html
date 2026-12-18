@@ -1,194 +1,457 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Your AI Portfolio Builder workspace dashboard">
-    <title>Dashboard | AI Portfolio Builder</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
-    <script>
-        (function() {
-            var savedTheme = localStorage.getItem('forge_theme');
-            if (savedTheme === 'light') {
-                document.documentElement.setAttribute('data-theme', 'light');
-            } else {
-                document.documentElement.setAttribute('data-theme', 'dark');
-            }
-        })();
-    </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Your AI Portfolio Builder workspace dashboard">
+  <title>Dashboard | AI Portfolio Builder</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#2447C4',
+            'primary-container': '#1A369B',
+            'on-primary': '#FFFFFF',
+            'secondary': '#0F766E',
+            'secondary-soft': '#CCFBF1',
+            'on-secondary-soft': '#115E59',
+            'accent-coral': '#C2410C',
+            'accent-coral-soft': '#FFEDD5',
+            'error': '#B91C1C',
+            'surface': '#EAF0F8',
+            'surface-clay': '#FFFFFF',
+            'surface-recessed': '#F3F6FB',
+            'on-surface': '#182235',
+            'on-surface-variant': '#475569',
+            'outline-variant': '#D5DFEE',
+          },
+          fontFamily: {
+            'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'mono': ['"Source Code Pro"', 'monospace'],
+          },
+          fontSize: {
+            'headline-lg': ['38px', { lineHeight: '44px', letterSpacing: '-0.9px', fontWeight: '800' }],
+            'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '800' }],
+            'headline-sm': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+            'title-md': ['17px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+            'body-lg': ['17px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '400' }],
+            'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+            'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+          },
+          borderRadius: {
+            'clay-xl': '32px',
+            'clay-lg': '24px',
+            'clay-md': '18px',
+            'clay-sm': '14px',
+            'full': '9999px',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    html, body {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+
+    /* Signature Claymorphism Surfaces */
+    .clay-card {
+      background: #FFFFFF;
+      box-shadow:
+        14px 18px 34px rgba(30, 58, 138, 0.10),
+        inset 4px 6px 14px rgba(255, 255, 255, 0.95),
+        inset -6px -8px 16px rgba(148, 163, 184, 0.22);
+    }
+    .clay-card-soft {
+      background: #F4F7FC;
+      box-shadow:
+        8px 10px 20px rgba(30, 58, 138, 0.06),
+        inset 3px 4px 10px rgba(255, 255, 255, 0.95),
+        inset -4px -5px 10px rgba(148, 163, 184, 0.18);
+    }
+    .clay-inset {
+      background: #EAF0F8;
+      box-shadow:
+        inset 4px 5px 10px rgba(148, 163, 184, 0.24),
+        inset -3px -4px 8px rgba(255, 255, 255, 0.85);
+    }
+    .clay-btn-primary {
+      background: #2447C4;
+      box-shadow:
+        0 10px 20px -4px rgba(36, 71, 196, 0.34),
+        inset 2px 3px 6px rgba(255, 255, 255, 0.36),
+        inset -3px -4px 8px rgba(15, 23, 42, 0.26);
+      transition: transform 140ms ease-out, background-color 140ms ease-out;
+    }
+    .clay-btn-primary:hover {
+      background: #1A369B;
+      transform: translateY(-1px);
+    }
+    .clay-btn-secondary {
+      background: #FFFFFF;
+      box-shadow:
+        6px 8px 16px rgba(30, 58, 138, 0.08),
+        inset 2px 3px 6px rgba(255, 255, 255, 0.95),
+        inset -3px -4px 8px rgba(148, 163, 184, 0.20);
+      transition: transform 140ms ease-out, background-color 140ms ease-out;
+    }
+    .clay-btn-secondary:hover {
+      background: #F8FAFC;
+      transform: translateY(-1px);
+    }
+    .clay-badge-mint {
+      background: #D1FAE5;
+      box-shadow:
+        4px 6px 12px rgba(15, 118, 110, 0.12),
+        inset 2px 3px 6px rgba(255, 255, 255, 0.85),
+        inset -2px -3px 6px rgba(15, 118, 110, 0.15);
+    }
+    .clay-badge-blue {
+      background: #DBEAFE;
+      box-shadow:
+        4px 6px 12px rgba(36, 71, 196, 0.12),
+        inset 2px 3px 6px rgba(255, 255, 255, 0.85),
+        inset -2px -3px 6px rgba(36, 71, 196, 0.15);
+    }
+    .clay-badge-coral {
+      background: #FFEDD5;
+      box-shadow:
+        4px 6px 12px rgba(194, 65, 12, 0.12),
+        inset 2px 3px 6px rgba(255, 255, 255, 0.85),
+        inset -2px -3px 6px rgba(194, 65, 12, 0.15);
+    }
+    .clay-badge-slate {
+      background: #E2E8F0;
+      box-shadow:
+        4px 6px 12px rgba(71, 85, 105, 0.12),
+        inset 2px 3px 6px rgba(255, 255, 255, 0.85),
+        inset -2px -3px 6px rgba(71, 85, 105, 0.15);
+    }
+    .flash-dismissed {
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    /* Dark Mode Toggle Support */
+    html[data-theme="dark"] body {
+      background-color: #0B1120 !important;
+      color: #F1F5F9 !important;
+    }
+    html[data-theme="dark"] .clay-card {
+      background: #151F34 !important;
+      box-shadow: 12px 16px 32px rgba(2, 6, 23, 0.55), inset 2px 3px 8px rgba(255, 255, 255, 0.06), inset -4px -6px 12px rgba(2, 6, 23, 0.5) !important;
+    }
+    html[data-theme="dark"] .clay-card-soft {
+      background: #1E293B !important;
+      box-shadow: 6px 8px 18px rgba(2, 6, 23, 0.4), inset 2px 2px 6px rgba(255, 255, 255, 0.05) !important;
+    }
+    html[data-theme="dark"] .clay-inset {
+      background: #0F172A !important;
+      box-shadow: inset 4px 5px 10px rgba(2, 6, 23, 0.65), inset -2px -3px 6px rgba(255, 255, 255, 0.04) !important;
+    }
+    html[data-theme="dark"] .clay-btn-secondary {
+      background: #1E293B !important;
+      color: #E2E8F0 !important;
+      box-shadow: 6px 8px 16px rgba(2, 6, 23, 0.45), inset 1px 2px 4px rgba(255, 255, 255, 0.08) !important;
+    }
+    html[data-theme="dark"] .text-on-surface { color: #F8FAFC !important; }
+    html[data-theme="dark"] .text-on-surface-variant { color: #94A3B8 !important; }
+
+    /* Subtle Moving Clay Background Objects */
+    .clay-orb-blue {
+      background: radial-gradient(circle at 32% 28%, #FFFFFF 0%, #BFDBFE 45%, #93C5FD 100%);
+      box-shadow:
+        18px 24px 40px rgba(36, 71, 196, 0.12),
+        inset -10px -12px 24px rgba(36, 71, 196, 0.16),
+        inset 8px 8px 18px rgba(255, 255, 255, 0.9);
+    }
+    .clay-orb-mint {
+      background: radial-gradient(circle at 30% 28%, #FFFFFF 0%, #A7F3D0 48%, #6EE7B7 100%);
+      box-shadow:
+        16px 20px 36px rgba(15, 118, 110, 0.10),
+        inset -8px -10px 20px rgba(15, 118, 110, 0.16),
+        inset 8px 8px 16px rgba(255, 255, 255, 0.9);
+    }
+    @keyframes clay-float-a {
+      0%, 100% { transform: translate3d(0px, 0px, 0px); }
+      50% { transform: translate3d(20px, -18px, 0px); }
+    }
+    @keyframes clay-float-b {
+      0%, 100% { transform: translate3d(0px, 0px, 0px); }
+      50% { transform: translate3d(-22px, 16px, 0px); }
+    }
+    .anim-clay-a { animation: clay-float-a 16s ease-in-out infinite; }
+    .anim-clay-b { animation: clay-float-b 20s ease-in-out infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .anim-clay-a, .anim-clay-b { animation: none !important; }
+    }
+  </style>
+  <script>
+    (function() {
+      var saved = localStorage.getItem("clay_theme");
+      if (saved === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
 </head>
-<body>
-    <main class="page-shell dashboard-shell">
-        <nav class="topbar" aria-label="Dashboard navigation">
-            <a class="brand" href="{{ url_for('main.home') }}">
-                <span class="brand-mark" aria-hidden="true">AI</span>
-                <span>AI Portfolio Builder</span>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="relative min-h-screen overflow-hidden flex flex-col">
+
+    <!-- Subtle Floating Clay Orbs in Background -->
+    <div class="absolute inset-0 pointer-events-none select-none z-0" aria-hidden="true">
+      <div class="anim-clay-a clay-orb-blue w-44 h-44 rounded-full absolute top-16 -left-10 opacity-70"></div>
+      <div class="anim-clay-b clay-orb-mint w-36 h-36 rounded-full absolute top-32 right-8 opacity-65"></div>
+    </div>
+
+    <!-- Top Navigation -->
+    <header class="relative z-10 pt-4 sm:pt-6 px-4 sm:px-6 lg:px-10">
+      <nav class="max-w-7xl mx-auto clay-card rounded-clay-lg px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between gap-3 sm:gap-4" aria-label="Dashboard navigation">
+        <a href="{{ url_for('main.home') }}" class="inline-flex items-center gap-2.5 sm:gap-3 text-on-surface hover:text-primary transition-colors min-w-0">
+          <span class="w-9 h-9 shrink-0 clay-btn-primary rounded-clay-sm flex items-center justify-center font-mono text-mono-sm text-on-primary" aria-hidden="true">AI</span>
+          <span class="font-body text-[15px] sm:text-title-md text-on-surface truncate">
+            <span class="sm:hidden">AI Builder</span>
+            <span class="hidden sm:inline">AI Portfolio Builder</span>
+          </span>
+        </a>
+
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <button type="button" id="theme-toggle-btn" class="clay-btn-secondary w-9 h-9 sm:w-10 sm:h-10 rounded-clay-sm flex items-center justify-center text-on-surface-variant hover:text-on-surface" aria-label="Toggle theme" title="Switch theme">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">dark_mode</span>
+          </button>
+          <a href="{{ url_for('profile.profile_page') }}" class="clay-btn-secondary inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-clay-sm text-on-surface font-body text-label-lg" title="Edit Profile" aria-label="Edit Profile">
+            <span class="material-symbols-outlined text-base text-primary" aria-hidden="true">person</span>
+            <span class="hidden sm:inline">Edit Profile</span>
+          </a>
+          <a href="{{ url_for('auth.logout') }}" class="clay-btn-secondary inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-clay-sm text-on-surface-variant hover:text-error font-body text-label-lg" title="Sign Out" aria-label="Sign Out">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">logout</span>
+            <span class="hidden sm:inline">Sign Out</span>
+          </a>
+        </div>
+      </nav>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-10 pt-4 space-y-2" role="alert" aria-live="polite">
+          {% for category, message in messages %}
+            <div class="clay-card rounded-clay-md px-4 py-3 flex items-center justify-between gap-3 border border-outline-variant" data-flash-toast>
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="{% if category == 'error' %}clay-badge-coral text-accent-coral{% elif category == 'success' %}clay-badge-mint text-secondary{% else %}clay-badge-blue text-primary{% endif %} w-8 h-8 shrink-0 rounded-clay-sm flex items-center justify-center">
+                  <span class="material-symbols-outlined text-base" aria-hidden="true">
+                    {% if category == 'error' %}error{% elif category == 'success' %}check_circle{% else %}info{% endif %}
+                  </span>
+                </span>
+                <span class="font-body text-body-sm text-on-surface">{{ message }}</span>
+              </div>
+              <button type="button" onclick="var p=this.closest('[data-flash-toast]'); if(p){ p.classList.add('flash-dismissed'); setTimeout(function(){p.remove();},350); }" class="text-on-surface-variant hover:text-on-surface p-1 rounded-clay-sm shrink-0" aria-label="Close notification">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
+              </button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Main Dashboard Content -->
+    <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 flex flex-col gap-8 sm:gap-9">
+
+      <!-- Workspace Header + User Card -->
+      <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="flex flex-col gap-3 max-w-2xl">
+          <div class="inline-flex">
+            <span class="clay-badge-blue inline-flex items-center gap-2 px-4 py-1.5 rounded-full font-mono text-mono-sm text-primary uppercase">
+              <span class="material-symbols-outlined text-sm" aria-hidden="true">layers</span>
+              <span>Developer Workspace</span>
+            </span>
+          </div>
+          <h1 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface text-balance">
+            Welcome back, <span class="text-primary">{{ user.display_name or user.email }}</span>
+          </h1>
+          <p class="font-body text-body-lg text-on-surface-variant text-pretty">
+            Manage your portfolios, launch AI generation, and refine designs with live Copilot.
+          </p>
+        </div>
+
+        <!-- User Identity Clay Card -->
+        <div class="clay-card rounded-clay-lg p-4 pr-6 inline-flex items-center gap-4 self-start lg:self-auto max-w-full">
+          {% if user.avatar_url %}
+            <img src="{{ user.avatar_url }}" alt="" class="w-12 h-12 rounded-full object-cover shrink-0 border-2 border-white shadow-sm">
+          {% else %}
+            <span class="w-12 h-12 clay-btn-primary rounded-full flex items-center justify-center font-headline text-title-md text-on-primary shrink-0" aria-hidden="true">
+              {{ (user.display_name or user.email)[0]|upper }}
+            </span>
+          {% endif %}
+          <div class="flex flex-col min-w-0">
+            <strong class="font-body text-title-md text-on-surface truncate">{{ user.display_name or "Developer" }}</strong>
+            <span class="font-body text-body-sm text-on-surface-variant truncate">{{ user.email }}</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Overview KPI Grid -->
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6" aria-label="Overview Metrics">
+        <article class="clay-card rounded-clay-lg p-6 flex items-center justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <span class="font-mono text-mono-sm text-on-surface-variant uppercase">Total Portfolios</span>
+            <span class="font-headline text-headline-sm text-on-surface tabular-nums">{{ total_portfolios }}</span>
+          </div>
+          <div class="clay-badge-blue w-12 h-12 rounded-clay-md flex items-center justify-center text-primary shrink-0">
+            <span class="material-symbols-outlined text-2xl" aria-hidden="true">account_tree</span>
+          </div>
+        </article>
+
+        <article class="clay-card rounded-clay-lg p-6 flex items-center justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <span class="font-mono text-mono-sm text-on-surface-variant uppercase">AI Engine</span>
+            <span class="font-body text-title-md text-primary">Gemini 3.6 Flash</span>
+          </div>
+          <div class="clay-badge-blue w-12 h-12 rounded-clay-md flex items-center justify-center text-primary shrink-0">
+            <span class="material-symbols-outlined text-2xl" aria-hidden="true">memory</span>
+          </div>
+        </article>
+
+        <article class="clay-card rounded-clay-lg p-6 flex items-center justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <span class="font-mono text-mono-sm text-on-surface-variant uppercase">Connection Pool</span>
+            <span class="font-body text-title-md text-secondary">Active (Accelerated)</span>
+          </div>
+          <div class="clay-badge-mint w-12 h-12 rounded-clay-md flex items-center justify-center text-secondary shrink-0">
+            <span class="material-symbols-outlined text-2xl" aria-hidden="true">bolt</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Your Portfolios Section -->
+      <section id="portfolios" class="flex flex-col gap-6" aria-labelledby="portfolios-heading">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <h2 id="portfolios-heading" class="font-headline text-headline-sm text-on-surface">
+            Your Portfolios
+          </h2>
+          <a href="{{ url_for('portfolios.new_portfolio') }}" class="clay-btn-primary inline-flex items-center justify-center gap-2 px-6 py-3 rounded-clay-md text-on-primary font-body text-label-lg self-start sm:self-auto">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">add</span>
+            <span>Create New Portfolio</span>
+          </a>
+        </div>
+
+        {% if portfolios %}
+          <!-- Portfolio Cards Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 items-stretch">
+            {% for portfolio in portfolios %}
+              <article class="clay-card rounded-clay-xl p-6 flex flex-col gap-5">
+                <div class="clay-inset rounded-clay-lg p-5 flex items-center justify-between gap-4">
+                  <div class="clay-card-soft w-12 h-12 rounded-clay-md flex items-center justify-center {% if portfolio.status == 'published' %}text-secondary{% elif portfolio.status == 'archived' %}text-on-surface-variant{% else %}text-primary{% endif %}">
+                    <span class="material-symbols-outlined text-2xl" aria-hidden="true">laptop_mac</span>
+                  </div>
+                  <span class="font-mono text-mono-sm text-on-surface-variant uppercase">Portfolio</span>
+                </div>
+
+                <div class="flex flex-col gap-3 flex-1">
+                  <div class="flex items-start justify-between gap-2">
+                    <h3 class="font-body text-title-md text-on-surface break-words">{{ portfolio.name }}</h3>
+                    <span class="{% if portfolio.status == 'published' %}clay-badge-mint text-on-secondary-soft{% elif portfolio.status == 'archived' %}clay-badge-slate text-on-surface-variant{% else %}clay-badge-coral text-accent-coral{% endif %} px-3 py-1 rounded-full font-mono text-mono-sm capitalize shrink-0">
+                      {{ portfolio.status }}
+                    </span>
+                  </div>
+                  <div class="flex flex-col gap-1 text-on-surface-variant">
+                    <span class="font-body text-body-sm tabular-nums">
+                      Created <strong class="text-on-surface font-semibold">{{ portfolio.created_at.strftime('%b %d, %Y') if portfolio.created_at and portfolio.created_at.strftime is defined else (portfolio.created_at or 'Recently') }}</strong>
+                    </span>
+                    <span class="font-body text-body-sm tabular-nums">
+                      Updated <strong class="text-on-surface font-semibold">{{ portfolio.updated_at.strftime('%b %d, %Y') if portfolio.updated_at and portfolio.updated_at.strftime is defined else (portfolio.updated_at or 'Recently') }}</strong>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 pt-2">
+                  <a href="{{ url_for('portfolios.builder', portfolio_id=portfolio.id) }}" class="clay-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-clay-sm text-on-primary font-body text-body-sm">
+                    <span class="material-symbols-outlined text-sm" aria-hidden="true">edit</span>
+                    <span>Edit</span>
+                  </a>
+                  <a href="{{ url_for('portfolios.preview_portfolio', portfolio_id=portfolio.id) }}" class="clay-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 rounded-clay-sm text-on-surface font-body text-body-sm">
+                    <span class="material-symbols-outlined text-sm" aria-hidden="true">visibility</span>
+                    <span>Preview</span>
+                  </a>
+                  <a href="{{ url_for('portfolios.download_portfolio', portfolio_id=portfolio.id) }}" class="clay-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 rounded-clay-sm text-on-surface font-body text-body-sm" title="Download Standalone ZIP">
+                    <span class="material-symbols-outlined text-sm" aria-hidden="true">download</span>
+                    <span>ZIP</span>
+                  </a>
+                  <form method="post" action="{{ url_for('portfolios.remove', portfolio_id=portfolio.id) }}" data-portfolio-delete class="ml-auto">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button type="submit" class="clay-btn-secondary w-9 h-9 rounded-clay-sm flex items-center justify-center text-on-surface-variant hover:text-error" title="Delete Portfolio" aria-label="Delete {{ portfolio.name }}">
+                      <span class="material-symbols-outlined text-base" aria-hidden="true">delete</span>
+                    </button>
+                  </form>
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <!-- Empty State Card -->
+          <div class="clay-card rounded-clay-xl p-8 sm:p-12 flex flex-col items-center text-center gap-4">
+            <div class="clay-badge-blue w-16 h-16 rounded-clay-md flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-3xl" aria-hidden="true">auto_awesome</span>
+            </div>
+            <h3 class="font-headline text-headline-sm text-on-surface">Start Your First Portfolio</h3>
+            <p class="font-body text-body-md text-on-surface-variant max-w-md text-pretty">
+              Provide your information in our 3-step wizard and let Gemini AI assemble a bespoke developer portfolio.
+            </p>
+            <a href="{{ url_for('portfolios.new_portfolio') }}" class="clay-btn-primary inline-flex items-center justify-center gap-2 px-6 py-3 rounded-clay-md text-on-primary font-body text-label-lg mt-2">
+              <span class="material-symbols-outlined text-base" aria-hidden="true">add</span>
+              <span>Create New Portfolio</span>
             </a>
-            <div class="topbar-actions">
-                <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Toggle theme" title="Switch theme">
-                    <i class="fa-solid fa-moon theme-icon-dark"></i>
-                    <i class="fa-solid fa-sun theme-icon-light"></i>
-                </button>
-                <a class="nav-link" href="{{ url_for('profile.profile_page') }}">
-                    <i class="fa-solid fa-user-pen"></i> Edit Profile
-                </a>
-                <a class="logout-link" href="{{ url_for('auth.logout') }}">
-                    <i class="fa-solid fa-right-from-bracket"></i> Sign Out
-                </a>
-            </div>
-        </nav>
+          </div>
+        {% endif %}
+      </section>
 
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                <div class="flash-stack" role="alert">
-                    {% for category, message in messages %}
-                        <div class="flash-message {{ category }}" data-flash-toast>
-                            <div class="flash-icon">
-                                {% if category == 'success' %}
-                                    <i class="fa-solid fa-circle-check"></i>
-                                {% elif category == 'error' %}
-                                    <i class="fa-solid fa-circle-exclamation"></i>
-                                {% else %}
-                                    <i class="fa-solid fa-circle-info"></i>
-                                {% endif %}
-                            </div>
-                            <span class="flash-text">{{ message }}</span>
-                            <button type="button" class="flash-close-btn" aria-label="Close notification" onclick="var p=this.closest('.flash-message'); if(p){ p.classList.add('flash-dismissed'); setTimeout(function(){p.remove();},350); }">
-                                <i class="fa-solid fa-xmark"></i>
-                            </button>
-                        </div>
-                    {% endfor %}
-                </div>
-            {% endif %}
-        {% endwith %}
-
-        <header class="dashboard-header-block">
-            <div class="dashboard-headline-wrap">
-                <span class="eyebrow"><i class="fa-solid fa-layer-group"></i> Developer Workspace</span>
-                <h1>Welcome back, <span class="gradient-text">{{ user.display_name or user.email }}</span></h1>
-                <p>Manage your portfolios, launch AI generation, and refine designs with live Copilot.</p>
-            </div>
-            
-            <div class="glass-card dashboard-user-card">
-                {% if user.avatar_url %}
-                    <img class="dashboard-avatar" src="{{ user.avatar_url }}" alt="">
-                {% else %}
-                    <span class="dashboard-avatar dashboard-avatar-initial">{{ (user.display_name or user.email)[0]|upper }}</span>
-                {% endif %}
-                <div class="user-info-text">
-                    <strong>{{ user.display_name or "Developer" }}</strong>
-                    <span>{{ user.email }}</span>
-                </div>
-            </div>
-        </header>
-
-        <section class="dashboard-kpi-grid" aria-label="Overview Metrics">
-            <article class="glass-card kpi-card">
-                <div>
-                    <span class="kpi-label">Total Portfolios</span>
-                    <span class="kpi-value">{{ total_portfolios }}</span>
-                </div>
-                <div class="kpi-icon-box"><i class="fa-solid fa-folder-tree"></i></div>
-            </article>
-
-            <article class="glass-card kpi-card">
-                <div>
-                    <span class="kpi-label">AI Engine</span>
-                    <span class="kpi-value" style="font-size: 1.15rem; color: #38bdf8;">Gemini 3.6 Flash</span>
-                </div>
-                <div class="kpi-icon-box" style="background: rgba(99, 102, 241, 0.1); border-color: rgba(99, 102, 241, 0.25); color: #818cf8;"><i class="fa-solid fa-microchip"></i></div>
-            </article>
-
-            <article class="glass-card kpi-card">
-                <div>
-                    <span class="kpi-label">Connection Pool</span>
-                    <span class="kpi-value" style="font-size: 1.15rem; color: #34d399;">Active (Accelerated)</span>
-                </div>
-                <div class="kpi-icon-box" style="background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.25); color: #34d399;"><i class="fa-solid fa-bolt"></i></div>
-            </article>
-        </section>
-
-        <section class="portfolios-section-container" id="portfolios" aria-labelledby="portfolios-heading">
-            <div class="portfolios-toolbar-row">
-                <div class="toolbar-title-group">
-                    <h2 id="portfolios-heading">Your Portfolios</h2>
-                </div>
-                <a class="btn-primary" href="{{ url_for('portfolios.new_portfolio') }}">
-                    <i class="fa-solid fa-plus"></i>
-                    <span>Create New Portfolio</span>
-                </a>
-            </div>
-
-            {% if portfolios %}
-                <div class="portfolio-cards-grid">
-                    {% for portfolio in portfolios %}
-                        <article class="glass-card portfolio-card-item">
-                            <div class="portfolio-card-preview-header">
-                                <i class="fa-solid fa-laptop-code"></i>
-                            </div>
-                            <div class="portfolio-card-body">
-                                <div class="card-title-row">
-                                    <h3>{{ portfolio.name }}</h3>
-                                    <span class="status-pill-badge {{ portfolio.status }}">{{ portfolio.status }}</span>
-                                </div>
-                                
-                                <div class="portfolio-meta-dates">
-                                    <span>Created <strong>{{ portfolio.created_at.strftime('%b %d, %Y') if portfolio.created_at and portfolio.created_at.strftime is defined else (portfolio.created_at or 'Recently') }}</strong></span>
-                                    <span>Updated <strong>{{ portfolio.updated_at.strftime('%b %d, %Y') if portfolio.updated_at and portfolio.updated_at.strftime is defined else (portfolio.updated_at or 'Recently') }}</strong></span>
-                                </div>
-
-                                <div class="card-button-row">
-                                    <a class="card-action-btn primary-action" href="{{ url_for('portfolios.builder', portfolio_id=portfolio.id) }}">
-                                        <i class="fa-solid fa-pen-to-square"></i> Edit
-                                    </a>
-                                    <a class="card-action-btn" href="{{ url_for('portfolios.preview_portfolio', portfolio_id=portfolio.id) }}">
-                                        <i class="fa-solid fa-eye"></i> Preview
-                                    </a>
-                                    <a class="card-action-btn" href="{{ url_for('portfolios.download_portfolio', portfolio_id=portfolio.id) }}" title="Download Standalone ZIP">
-                                        <i class="fa-solid fa-download"></i> ZIP
-                                    </a>
-                                    <form method="post" action="{{ url_for('portfolios.remove', portfolio_id=portfolio.id) }}" data-portfolio-delete style="margin-left: auto;">
-                                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                                        <button class="card-action-btn delete-action" type="submit" title="Delete Portfolio">
-                                            <i class="fa-solid fa-trash-can"></i>
-                                        </button>
-                                    </form>
-                                </div>
-                            </div>
-                        </article>
-                    {% endfor %}
-                </div>
-            {% else %}
-                <div class="glass-card empty-portfolio-card">
-                    <div class="empty-icon-circle">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    </div>
-                    <h3>Start Your First Portfolio</h3>
-                    <p>Provide your information in our 3-step wizard and let Gemini AI assemble a bespoke developer portfolio.</p>
-                    <a class="btn-primary" href="{{ url_for('portfolios.new_portfolio') }}">
-                        <i class="fa-solid fa-plus"></i> Create New Portfolio
-                    </a>
-                </div>
-            {% endif %}
-        </section>
     </main>
+  </div>
 
-    <script>
-        document.querySelectorAll('form[method="post"]').forEach((form) => {
-            if (!form.querySelector('input[name="csrf_token"]')) {
-                const token = document.createElement('input');
-                token.type = 'hidden';
-                token.name = 'csrf_token';
-                token.value = '{{ csrf_token }}';
-                form.prepend(token);
-            }
-        });
-    </script>
-    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+  <script>
+    document.querySelectorAll('form[method="post"]').forEach(function(form) {
+      if (!form.querySelector('input[name="csrf_token"]')) {
+        var token = document.createElement("input");
+        token.type = "hidden";
+        token.name = "csrf_token";
+        token.value = "{{ csrf_token }}";
+        form.prepend(token);
+      }
+    });
+    // Sync clay_theme storage key for dashboard toggle
+    var toggleBtn = document.getElementById("theme-toggle-btn");
+    if (toggleBtn) {
+      toggleBtn.addEventListener("click", function() {
+        var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        localStorage.setItem("clay_theme", next);
+      });
+    }
+  </script>
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
 </body>
 </html>
