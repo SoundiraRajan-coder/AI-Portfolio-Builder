@@ -1,190 +1,360 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ "Edit Portfolio" if portfolio else "Create New Portfolio" }} | AI Portfolio Builder</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/builder.css') }}">
-    <script>
-        (function() {
-            var savedTheme = localStorage.getItem('forge_theme');
-            if (savedTheme === 'light') {
-                document.documentElement.setAttribute('data-theme', 'light');
-            } else {
-                document.documentElement.setAttribute('data-theme', 'dark');
-            }
-        })();
-    </script>
-    <style>
-        .form-page-container {
-            max-width: 680px;
-            margin: 0 auto;
-            padding: 40px 20px 80px;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Create or edit a portfolio in AI Portfolio Builder">
+  <title>{{ "Edit Portfolio" if portfolio else "Create New Portfolio" }} | AI Portfolio Builder</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#2447C4',
+            'primary-container': '#1A369B',
+            'on-primary': '#FFFFFF',
+            'secondary': '#0F766E',
+            'secondary-soft': '#CCFBF1',
+            'on-secondary-soft': '#115E59',
+            'accent-coral': '#C2410C',
+            'error': '#B91C1C',
+            'surface': '#EAF0F8',
+            'surface-clay': '#FFFFFF',
+            'surface-recessed': '#F3F6FB',
+            'on-surface': '#182235',
+            'on-surface-variant': '#475569',
+            'outline-variant': '#D5DFEE',
+          },
+          fontFamily: {
+            'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'mono': ['"Source Code Pro"', 'monospace'],
+          },
+          fontSize: {
+            'headline-lg': ['38px', { lineHeight: '44px', letterSpacing: '-0.9px', fontWeight: '800' }],
+            'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '800' }],
+            'title-md': ['17px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+            'body-lg': ['17px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '400' }],
+            'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+            'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+          },
+          borderRadius: {
+            'clay-xl': '32px',
+            'clay-lg': '24px',
+            'clay-md': '18px',
+            'clay-sm': '14px',
+            'full': '9999px',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
 
-        .form-topbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 20px 0;
-            margin-bottom: 40px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        }
+    /* Signature Claymorphism Surfaces */
+    .clay-card {
+      background: #FFFFFF;
+      box-shadow:
+        14px 18px 34px rgba(30, 58, 138, 0.10),
+        inset 4px 6px 14px rgba(255, 255, 255, 0.95),
+        inset -6px -8px 16px rgba(148, 163, 184, 0.22);
+    }
+    .clay-inset {
+      background: #EAF0F8;
+      box-shadow:
+        inset 4px 5px 10px rgba(148, 163, 184, 0.24),
+        inset -3px -4px 8px rgba(255, 255, 255, 0.85);
+    }
+    .clay-btn-primary {
+      background: #2447C4;
+      box-shadow:
+        0 12px 24px -4px rgba(36, 71, 196, 0.36),
+        inset 2px 4px 8px rgba(255, 255, 255, 0.38),
+        inset -3px -5px 10px rgba(15, 23, 42, 0.28);
+      transition: transform 140ms ease-out, background-color 140ms ease-out;
+    }
+    .clay-btn-primary:hover {
+      background: #1A369B;
+      transform: translateY(-2px);
+    }
+    .clay-btn-primary:active {
+      transform: translateY(1px);
+    }
+    .clay-btn-secondary {
+      background: #FFFFFF;
+      box-shadow:
+        8px 10px 20px rgba(30, 58, 138, 0.08),
+        inset 2px 3px 8px rgba(255, 255, 255, 0.95),
+        inset -3px -4px 10px rgba(148, 163, 184, 0.22);
+      transition: transform 140ms ease-out, background-color 140ms ease-out;
+    }
+    .clay-btn-secondary:hover {
+      background: #F8FAFC;
+      transform: translateY(-2px);
+    }
+    .clay-badge-blue {
+      background: #DBEAFE;
+      box-shadow:
+        4px 6px 12px rgba(36, 71, 196, 0.12),
+        inset 2px 3px 6px rgba(255, 255, 255, 0.85),
+        inset -2px -3px 6px rgba(36, 71, 196, 0.15);
+    }
+    .clay-badge-mint {
+      background: #D1FAE5;
+      box-shadow:
+        4px 6px 12px rgba(15, 118, 110, 0.12),
+        inset 2px 3px 6px rgba(255, 255, 255, 0.85),
+        inset -2px -3px 6px rgba(15, 118, 110, 0.15);
+    }
+    .clay-badge-coral {
+      background: #FFEDD5;
+      box-shadow:
+        4px 6px 12px rgba(194, 65, 12, 0.12),
+        inset 2px 3px 6px rgba(255, 255, 255, 0.85),
+        inset -2px -3px 6px rgba(194, 65, 12, 0.15);
+    }
+    .flash-dismissed {
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
 
-        .form-header-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 4px 12px;
-            border-radius: 999px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            font-family: 'JetBrains Mono', monospace;
-            background: rgba(56, 189, 248, 0.12);
-            color: var(--accent-cyan);
-            border: 1px solid rgba(56, 189, 248, 0.25);
-            margin-bottom: 12px;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
+    /* Dark Mode Toggle Support */
+    html[data-theme="dark"] body {
+      background-color: #0B1120 !important;
+      color: #F1F5F9 !important;
+    }
+    html[data-theme="dark"] .clay-card {
+      background: #151F34 !important;
+      box-shadow: 12px 16px 32px rgba(2, 6, 23, 0.55), inset 2px 3px 8px rgba(255, 255, 255, 0.06), inset -4px -6px 12px rgba(2, 6, 23, 0.5) !important;
+    }
+    html[data-theme="dark"] .clay-inset {
+      background: #0F172A !important;
+      color: #F8FAFC !important;
+      box-shadow: inset 4px 5px 10px rgba(2, 6, 23, 0.65), inset -2px -3px 6px rgba(255, 255, 255, 0.04) !important;
+    }
+    html[data-theme="dark"] .clay-btn-secondary {
+      background: #1E293B !important;
+      color: #E2E8F0 !important;
+      box-shadow: 6px 8px 16px rgba(2, 6, 23, 0.45), inset 1px 2px 4px rgba(255, 255, 255, 0.08) !important;
+    }
+    html[data-theme="dark"] .text-on-surface { color: #F8FAFC !important; }
+    html[data-theme="dark"] .text-on-surface-variant { color: #94A3B8 !important; }
 
-        .form-card {
-            padding: clamp(28px, 5vw, 44px);
-            background: rgba(15, 23, 42, 0.7);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: var(--radius-xl);
-            box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.7), 0 0 32px rgba(56, 189, 248, 0.06);
-        }
+    /* Moving Clay Background Objects */
+    .clay-orb-blue {
+      background: radial-gradient(circle at 32% 28%, #FFFFFF 0%, #BFDBFE 45%, #93C5FD 100%);
+      box-shadow:
+        18px 24px 40px rgba(36, 71, 196, 0.14),
+        inset -10px -12px 24px rgba(36, 71, 196, 0.18),
+        inset 8px 8px 18px rgba(255, 255, 255, 0.9);
+    }
+    .clay-orb-mint {
+      background: radial-gradient(circle at 30% 28%, #FFFFFF 0%, #A7F3D0 48%, #6EE7B7 100%);
+      box-shadow:
+        16px 20px 36px rgba(15, 118, 110, 0.12),
+        inset -8px -10px 20px rgba(15, 118, 110, 0.18),
+        inset 8px 8px 16px rgba(255, 255, 255, 0.9);
+    }
+    .clay-orb-coral {
+      background: radial-gradient(circle at 32% 28%, #FFFFFF 0%, #FED7AA 48%, #FDBA74 100%);
+      box-shadow:
+        16px 20px 36px rgba(194, 65, 12, 0.12),
+        inset -8px -10px 20px rgba(194, 65, 12, 0.18),
+        inset 8px 8px 16px rgba(255, 255, 255, 0.9);
+    }
 
-        .form-actions-row {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            margin-top: 32px;
-            padding-top: 24px;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-        }
-    </style>
+    @keyframes clay-float-a {
+      0%, 100% { transform: translate3d(0px, 0px, 0px); }
+      50% { transform: translate3d(22px, -18px, 0px); }
+    }
+    @keyframes clay-float-b {
+      0%, 100% { transform: translate3d(0px, 0px, 0px); }
+      50% { transform: translate3d(-24px, 16px, 0px); }
+    }
+    .anim-clay-a { animation: clay-float-a 16s ease-in-out infinite; }
+    .anim-clay-b { animation: clay-float-b 20s ease-in-out infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .anim-clay-a, .anim-clay-b { animation: none !important; }
+    }
+  </style>
+  <script>
+    (function() {
+      var saved = localStorage.getItem("clay_theme");
+      if (saved === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
 </head>
-<body>
-    <div class="form-page-container">
-        <!-- Topbar -->
-        <nav class="form-topbar" aria-label="Main Navigation">
-            <a class="brand" href="{{ url_for('main.home') }}">
-                <span class="brand-mark">AI</span>
-                <span>AI Portfolio Builder</span>
-            </a>
-            <div style="display: flex; align-items: center; gap: 14px;">
-                <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Toggle theme" title="Switch theme">
-                    <i class="fa-solid fa-moon theme-icon-dark"></i>
-                    <i class="fa-solid fa-sun theme-icon-light"></i>
-                </button>
-                <a href="{{ url_for('main.dashboard') }}" class="btn-secondary" style="padding: 8px 16px; font-size: 0.85rem;">
-                    <i class="fa-solid fa-gauge"></i>
-                    <span>Dashboard</span>
-                </a>
-                <a class="logout-link" href="{{ url_for('auth.logout') }}">
-                    Sign out
-                </a>
-            </div>
-        </nav>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="relative min-h-screen overflow-hidden flex flex-col">
 
-        <!-- Header -->
-        <header style="margin-bottom: 32px;">
-            <div class="form-header-badge">
-                <i class="fa-solid fa-layer-group"></i>
-                <span>{{ "02 / Continue Building" if portfolio else "01 / New Workspace" }}</span>
-            </div>
-            <h1 style="font-size: clamp(1.8rem, 3.2vw, 2.4rem); font-weight: 800; margin-bottom: 10px;">
-                {{ "Keep Shaping Your Portfolio" if portfolio else "Start a New Portfolio" }}
-            </h1>
-            <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.5;">
-                Give this portfolio a clear identity. Your reusable profile information will automatically sync and can be customized at any time.
-            </p>
-        </header>
-
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                <div class="flash-stack" role="alert">
-                    {% for category, message in messages %}
-                        <div class="flash-message {{ category }}" data-flash-toast>
-                            <div class="flash-icon">
-                                {% if category == 'success' %}
-                                    <i class="fa-solid fa-circle-check"></i>
-                                {% elif category == 'error' %}
-                                    <i class="fa-solid fa-circle-exclamation"></i>
-                                {% else %}
-                                    <i class="fa-solid fa-circle-info"></i>
-                                {% endif %}
-                            </div>
-                            <span class="flash-text">{{ message }}</span>
-                            <button type="button" class="flash-close-btn" aria-label="Close notification" onclick="var p=this.closest('.flash-message'); if(p){ p.classList.add('flash-dismissed'); setTimeout(function(){p.remove();},350); }">
-                                <i class="fa-solid fa-xmark"></i>
-                            </button>
-                        </div>
-                    {% endfor %}
-                </div>
-            {% endif %}
-        {% endwith %}
-
-        <!-- Form Card -->
-        <div class="form-card">
-            <form method="post" style="display: flex; flex-direction: column; gap: 24px;">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-
-                <div class="form-group-field">
-                    <label for="name">
-                        Portfolio Name <span class="required" style="color: var(--accent-cyan);">*</span>
-                    </label>
-                    <input class="form-input-control" id="name" name="name" required maxlength="150" value="{{ portfolio.name if portfolio else '' }}" placeholder="e.g. Senior Full Stack Portfolio 2026" autofocus>
-                    <small style="color: var(--text-muted); font-size: 0.78rem;">Choose a memorable title to distinguish this design version.</small>
-                </div>
-
-                <div class="form-group-field">
-                    <label for="status">Publication Status</label>
-                    <select class="form-input-control" id="status" name="status">
-                        <option value="draft" {% if not portfolio or portfolio.status == 'draft' %}selected{% endif %}>Draft (In Development)</option>
-                        <option value="published" {% if portfolio and portfolio.status == 'published' %}selected{% endif %}>Published (Live)</option>
-                        <option value="archived" {% if portfolio and portfolio.status == 'archived' %}selected{% endif %}>Archived</option>
-                    </select>
-                </div>
-
-                <div class="form-actions-row">
-                    <button class="btn-primary" type="submit" style="padding: 12px 24px; font-size: 0.95rem;">
-                        <span>{{ "Save Changes" if portfolio else "Create Portfolio" }}</span>
-                        <i class="fa-solid fa-arrow-right"></i>
-                    </button>
-                    <a class="btn-secondary" href="{{ url_for('main.dashboard') }}" style="padding: 12px 20px; font-size: 0.95rem;">
-                        Cancel
-                    </a>
-                </div>
-            </form>
-        </div>
+    <!-- Floating 3D Clay Orbs in Background -->
+    <div class="absolute inset-0 pointer-events-none select-none z-0" aria-hidden="true">
+      <div class="anim-clay-a clay-orb-blue w-44 h-44 rounded-full absolute top-20 left-12 opacity-75"></div>
+      <div class="anim-clay-b clay-orb-mint w-36 h-36 rounded-full absolute top-40 right-16 opacity-70"></div>
+      <div class="anim-clay-a clay-orb-coral w-28 h-28 rounded-full absolute bottom-20 left-1/4 opacity-70" style="animation-delay: -6s;"></div>
     </div>
-    <script>
-        document.querySelectorAll("[data-flash-toast]").forEach((toast) => {
-            setTimeout(() => {
-                toast.classList.add("flash-dismissed");
-                setTimeout(() => toast.remove(), 350);
-            }, 4000);
-        });
 
-        const themeToggleBtn = document.getElementById("theme-toggle-btn");
-        if (themeToggleBtn) {
-            themeToggleBtn.addEventListener("click", () => {
-                const currentTheme = document.documentElement.getAttribute("data-theme") || "dark";
-                const nextTheme = currentTheme === "dark" ? "light" : "dark";
-                document.documentElement.setAttribute("data-theme", nextTheme);
-                localStorage.setItem("forge_theme", nextTheme);
-            });
-        }
-    </script>
+    <!-- Top Navigation -->
+    <header class="relative z-10 pt-4 sm:pt-6 px-4 sm:px-6 lg:px-10">
+      <nav class="max-w-3xl mx-auto clay-card rounded-clay-lg px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between gap-3 sm:gap-4" aria-label="Main Navigation">
+        <a href="{{ url_for('main.home') }}" class="inline-flex items-center gap-2.5 sm:gap-3 text-on-surface hover:text-primary transition-colors min-w-0">
+          <span class="w-9 h-9 shrink-0 clay-btn-primary rounded-clay-sm flex items-center justify-center font-mono text-mono-sm text-on-primary" aria-hidden="true">AI</span>
+          <span class="font-body text-[15px] sm:text-title-md text-on-surface truncate">
+            <span class="sm:hidden">AI Builder</span>
+            <span class="hidden sm:inline">AI Portfolio Builder</span>
+          </span>
+        </a>
+
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <button type="button" id="theme-toggle-btn" class="clay-btn-secondary w-9 h-9 sm:w-10 sm:h-10 rounded-clay-sm flex items-center justify-center text-on-surface-variant hover:text-on-surface" aria-label="Toggle theme" title="Switch theme">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">dark_mode</span>
+          </button>
+          <a href="{{ url_for('main.dashboard') }}" class="clay-btn-secondary inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-clay-sm text-on-surface font-body text-label-lg" title="Dashboard" aria-label="Dashboard">
+            <span class="material-symbols-outlined text-base text-primary" aria-hidden="true">dashboard</span>
+            <span class="hidden sm:inline">Dashboard</span>
+          </a>
+          <a href="{{ url_for('auth.logout') }}" class="clay-btn-secondary inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-clay-sm text-on-surface-variant hover:text-error font-body text-label-lg" title="Sign out" aria-label="Sign out">
+            <span class="material-symbols-outlined text-base sm:hidden" aria-hidden="true">logout</span>
+            <span class="hidden sm:inline">Sign out</span>
+          </a>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Form Container -->
+    <main class="relative z-10 flex-1 max-w-2xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col gap-7 sm:gap-8">
+
+      <!-- Header -->
+      <header class="flex flex-col gap-3">
+        <div class="inline-flex">
+          <span class="clay-badge-blue inline-flex items-center gap-2 px-4 py-1.5 rounded-full font-mono text-mono-sm text-primary uppercase">
+            <span class="material-symbols-outlined text-sm" aria-hidden="true">layers</span>
+            <span>{{ "02 / Continue Building" if portfolio else "01 / New Workspace" }}</span>
+          </span>
+        </div>
+        <h1 class="font-headline text-headline-lg-mobile sm:text-headline-lg text-on-surface text-balance">
+          {{ "Keep Shaping Your Portfolio" if portfolio else "Start a New Portfolio" }}
+        </h1>
+        <p class="font-body text-body-lg text-on-surface-variant text-pretty">
+          Give this portfolio a clear identity. Your reusable profile information will automatically sync and can be customized at any time.
+        </p>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="space-y-2" role="alert" aria-live="polite">
+            {% for category, message in messages %}
+              <div class="clay-card rounded-clay-md px-4 py-3 flex items-center justify-between gap-3 border border-outline-variant" data-flash-toast>
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="{% if category == 'error' %}clay-badge-coral text-accent-coral{% elif category == 'success' %}clay-badge-mint text-secondary{% else %}clay-badge-blue text-primary{% endif %} w-8 h-8 shrink-0 rounded-clay-sm flex items-center justify-center">
+                    <span class="material-symbols-outlined text-base" aria-hidden="true">
+                      {% if category == 'error' %}error{% elif category == 'success' %}check_circle{% else %}info{% endif %}
+                    </span>
+                  </span>
+                  <span class="font-body text-body-sm text-on-surface">{{ message }}</span>
+                </div>
+                <button type="button" onclick="var p=this.closest('[data-flash-toast]'); if(p){ p.classList.add('flash-dismissed'); setTimeout(function(){p.remove();},350); }" class="text-on-surface-variant hover:text-on-surface p-1 rounded-clay-sm shrink-0" aria-label="Close notification">
+                  <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
+                </button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <!-- Clay Form Card -->
+      <section class="clay-card rounded-clay-xl p-6 sm:p-10" aria-label="Portfolio Setup Form">
+        <form method="post" class="flex flex-col gap-6">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+          <!-- Portfolio Name -->
+          <div class="flex flex-col gap-2">
+            <label for="name" class="font-body text-label-lg text-on-surface">
+              <span>Portfolio Name</span>
+              <span class="text-primary ml-0.5" aria-hidden="true">*</span>
+            </label>
+            <input id="name" name="name" type="text" required maxlength="150" value="{{ portfolio.name if portfolio else '' }}" placeholder="e.g. Senior Full Stack Portfolio 2026" autofocus class="clay-inset w-full rounded-clay-md border-0 px-4 py-3.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-2 focus:ring-primary">
+            <small class="font-body text-body-sm text-on-surface-variant">
+              Choose a memorable title to distinguish this design version.
+            </small>
+          </div>
+
+          <!-- Publication Status -->
+          <div class="flex flex-col gap-2">
+            <label for="status" class="font-body text-label-lg text-on-surface">
+              <span>Publication Status</span>
+            </label>
+            <select id="status" name="status" class="clay-inset w-full rounded-clay-md border-0 px-4 py-3.5 font-body text-body-md text-on-surface focus:ring-2 focus:ring-primary">
+              <option value="draft" {% if not portfolio or portfolio.status == 'draft' %}selected{% endif %}>Draft (In Development)</option>
+              <option value="published" {% if portfolio and portfolio.status == 'published' %}selected{% endif %}>Published (Live)</option>
+              <option value="archived" {% if portfolio and portfolio.status == 'archived' %}selected{% endif %}>Archived</option>
+            </select>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex flex-wrap items-center gap-4 pt-4">
+            <button type="submit" class="clay-btn-primary inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-clay-md text-on-primary font-body text-label-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+              <span>{{ "Save Changes" if portfolio else "Create Portfolio" }}</span>
+              <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
+            </button>
+
+            <a href="{{ url_for('main.dashboard') }}" class="clay-btn-secondary inline-flex items-center justify-center px-6 py-3.5 rounded-clay-md text-on-surface font-body text-label-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+              <span>Cancel</span>
+            </a>
+          </div>
+
+        </form>
+      </section>
+
+    </main>
+
+  </div>
+
+  <script>
+    document.querySelectorAll("[data-flash-toast]").forEach(function(toast) {
+      setTimeout(function() {
+        toast.classList.add("flash-dismissed");
+        setTimeout(function() { toast.remove(); }, 350);
+      }, 4000);
+    });
+
+    var themeToggleBtn = document.getElementById("theme-toggle-btn");
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener("click", function() {
+        var currentTheme = document.documentElement.getAttribute("data-theme") || "light";
+        var nextTheme = currentTheme === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", nextTheme);
+        localStorage.setItem("clay_theme", nextTheme);
+      });
+    }
+  </script>
 </body>
 </html>
