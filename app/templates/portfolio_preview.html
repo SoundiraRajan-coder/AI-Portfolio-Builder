@@ -1,608 +1,325 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ portfolio.name or 'Portfolio' }} - Live Preview & AI Editor</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="{{ portfolio.name or 'Portfolio' }} - Live Preview &amp; AI Editor">
+  <title>{{ portfolio.name or 'Portfolio' }} - Live Preview &amp; AI Editor</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#2447C4',
+            'primary-container': '#1A369B',
+            'on-primary': '#FFFFFF',
+            'secondary': '#0F766E',
+            'secondary-soft': '#CCFBF1',
+            'on-secondary-soft': '#115E59',
+            'accent-coral': '#C2410C',
+            'surface': '#EAF0F8',
+            'surface-clay': '#FFFFFF',
+            'surface-recessed': '#F3F6FB',
+            'on-surface': '#182235',
+            'on-surface-variant': '#475569',
+            'outline-variant': '#D5DFEE',
+          },
+          fontFamily: {
+            'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'mono': ['"Source Code Pro"', 'monospace'],
+          },
+          fontSize: {
+            'headline-sm': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '800' }],
+            'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '700' }],
+            'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '500' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+            'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+          },
+          borderRadius: {
+            'clay-xl': '30px',
+            'clay-lg': '22px',
+            'clay-md': '16px',
+            'clay-sm': '12px',
+            'full': '9999px',
+          },
+        },
+      },
+    };
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <style>
-    :root {
-      --bg-dark: #090d16;
-      --panel-bg: #111827;
-      --panel-border: rgba(255, 255, 255, 0.1);
-      --accent-indigo: #6366f1;
-      --accent-cyan: #38bdf8;
-    }
-    * {
-      box-sizing: border-box;
-    }
-    body {
-      margin: 0;
-      background: var(--bg-dark);
-      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
       overflow: hidden;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      color: #f8fafc;
-    }
-
-    /* Top Preview Toolbar */
-    .preview-toolbar {
-      flex-shrink: 0;
-      height: 56px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 20px;
-      background: #0f172a;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      color: #f8fafc;
-      z-index: 50;
-    }
-    .toolbar-left, .toolbar-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .preview-title {
-      font-size: 0.94rem;
-      font-weight: 600;
-      color: #e2e8f0;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .preview-badge {
-      font-size: 0.68rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.12);
-      color: #38bdf8;
-      border: 1px solid rgba(56, 189, 248, 0.28);
-    }
-    .btn-action {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 7px 14px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      border-radius: 8px;
-      text-decoration: none;
-      transition: all 0.15s ease;
-      cursor: pointer;
-      border: 0;
-    }
-    .btn-secondary {
-      background: rgba(255, 255, 255, 0.07);
-      color: #e2e8f0;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-    .btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.14);
-      color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.22);
-    }
-    .btn-primary {
-      background: #2563eb;
-      color: #ffffff;
-      border: 1px solid #3b82f6;
-    }
-    .btn-primary:hover {
-      background: #1d4ed8;
-      box-shadow: 0 0 16px rgba(37, 99, 235, 0.45);
-    }
-    .btn-ai-toggle {
-      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      box-shadow: 0 0 14px rgba(99, 102, 241, 0.3);
-    }
-    .btn-ai-toggle:hover {
-      background: linear-gradient(135deg, #4338ca 0%, #6d28d9 100%);
-      box-shadow: 0 0 20px rgba(124, 58, 237, 0.45);
-    }
-    .btn-ai-toggle.active {
-      border-color: #38bdf8;
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.4);
-    }
-
-    /* Main Workspace Layout */
-    .workspace-container {
-      flex: 1;
-      display: flex;
-      height: calc(100vh - 56px);
-      position: relative;
-      overflow: hidden;
-    }
-
-    /* Preview Iframe Pane */
-    .preview-pane {
-      flex: 1;
-      height: 100%;
-      position: relative;
-      background: #000000;
-      transition: all 0.25s ease;
-    }
-    .portfolio-frame {
-      display: block;
-      width: 100%;
-      height: 100%;
-      border: 0;
-      background: #030712;
-    }
-
-    /* VS Code Copilot Secondary Sidebar */
-    .ai-sidebar {
-      width: 440px;
-      max-width: 100%;
-      height: 100%;
-      background: #18181b;
-      border-left: 1px solid #27272a;
-      display: flex;
-      flex-direction: column;
-      box-shadow: -8px 0 25px rgba(0, 0, 0, 0.5);
-      z-index: 40;
-      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), margin-right 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    .ai-sidebar.collapsed {
-      margin-right: -440px;
-      transform: translateX(100%);
-      pointer-events: none;
-    }
-
-    /* Sidebar Header */
-    .sidebar-header {
-      height: 50px;
-      padding: 0 16px;
-      background: #27272a;
-      border-bottom: 1px solid #3f3f46;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-shrink: 0;
-    }
-    .sidebar-brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: #f4f4f5;
-    }
-    .gemini-pill {
-      font-size: 0.65rem;
-      font-weight: 700;
-      font-family: 'JetBrains Mono', monospace;
-      padding: 2px 7px;
-      border-radius: 4px;
-      background: #3f3f46;
-      color: #38bdf8;
-      border: 1px solid #52525b;
-    }
-    .sidebar-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .icon-btn {
-      background: transparent;
-      border: 0;
-      color: #a1a1aa;
-      cursor: pointer;
-      padding: 6px;
-      border-radius: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.82rem;
-      transition: all 0.15s ease;
-    }
-    .icon-btn:hover {
-      background: #3f3f46;
-      color: #f4f4f5;
-    }
-
-    /* Live Chat Messages Thread */
-    .chat-messages {
-      flex: 1;
-      padding: 16px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      background: #18181b;
-    }
-    .chat-messages::-webkit-scrollbar {
-      width: 6px;
-    }
-    .chat-messages::-webkit-scrollbar-thumb {
-      background: #3f3f46;
-      border-radius: 3px;
-    }
-
-    /* Message Cards */
-    .message-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      animation: fadeIn 0.2s ease;
-    }
-    .message-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.72rem;
-      color: #71717a;
-      font-family: 'JetBrains Mono', monospace;
-      padding: 0 4px;
-    }
-    .sender-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-weight: 600;
-      color: #a1a1aa;
-    }
-    .message-group.user .sender-tag {
-      color: #38bdf8;
-    }
-    .message-group.assistant .sender-tag {
-      color: #818cf8;
-    }
-    .message-card {
-      padding: 12px 14px;
-      border-radius: 6px;
-      font-size: 0.84rem;
-      line-height: 1.55;
-      position: relative;
-    }
-    .message-group.user .message-card {
-      background: #27272a;
-      border: 1px solid #3f3f46;
-      color: #f4f4f5;
-    }
-    .message-group.assistant .message-card {
-      background: #1f2023;
-      border: 1px solid #2e3035;
-      border-left: 3px solid #6366f1;
-      color: #e4e4e7;
-    }
-    .message-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      margin-top: 8px;
-      padding: 2px 8px;
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.25);
-      border-radius: 4px;
-      font-size: 0.7rem;
-      font-weight: 600;
-      font-family: 'JetBrains Mono', monospace;
-      color: #34d399;
-    }
-
-    /* Quick Suggestion Chips */
-    .suggestions-tray {
-      padding: 10px 14px;
-      background: #1e1e22;
-      border-top: 1px solid #27272a;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .suggestions-title {
-      font-size: 0.68rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #71717a;
-      font-family: 'JetBrains Mono', monospace;
-    }
-    .chips-carousel {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
-    .chips-carousel::-webkit-scrollbar {
-      height: 4px;
-    }
-    .chips-carousel::-webkit-scrollbar-thumb {
-      background: #3f3f46;
-      border-radius: 2px;
-    }
-    .chip-btn {
-      background: #27272a;
-      color: #a1a1aa;
-      border: 1px solid #3f3f46;
-      font-size: 0.73rem;
-      font-weight: 500;
-      padding: 5px 10px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.15s ease;
       white-space: nowrap;
-      font-family: 'JetBrains Mono', monospace;
+      direction: ltr;
+      vertical-align: middle;
     }
-    .chip-btn:hover {
-      background: #3f3f46;
-      color: #38bdf8;
-      border-color: #38bdf8;
+    [hidden] { display: none !important; }
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
     }
 
-    /* Input Footer Area */
-    .chat-footer {
-      padding: 12px 14px;
-      background: #18181b;
-      border-top: 1px solid #27272a;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+    /* Signature Claymorphism Surfaces */
+    .clay-card {
+      background: #FFFFFF;
+      box-shadow:
+        14px 18px 34px rgba(30, 58, 138, 0.10),
+        inset 4px 6px 14px rgba(255, 255, 255, 0.95),
+        inset -6px -8px 16px rgba(148, 163, 184, 0.22);
     }
-    .input-box-wrapper {
-      position: relative;
-      display: flex;
-      align-items: flex-end;
-      background: #09090b;
-      border: 1px solid #3f3f46;
-      border-radius: 8px;
-      padding: 6px 8px 6px 12px;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    .clay-card-soft {
+      background: #F4F7FC;
+      box-shadow:
+        8px 10px 20px rgba(30, 58, 138, 0.06),
+        inset 3px 4px 10px rgba(255, 255, 255, 0.95),
+        inset -4px -5px 10px rgba(148, 163, 184, 0.18);
     }
-    .input-box-wrapper:focus-within {
-      border-color: #38bdf8;
-      box-shadow: 0 0 0 1px #38bdf8;
+    .clay-inset {
+      background: #EAF0F8;
+      box-shadow:
+        inset 4px 5px 10px rgba(148, 163, 184, 0.24),
+        inset -3px -4px 8px rgba(255, 255, 255, 0.85);
     }
-    .chat-textarea {
-      flex: 1;
-      background: transparent;
-      border: 0;
-      color: #f4f4f5;
-      font-size: 0.84rem;
-      font-family: inherit;
-      resize: none;
-      min-height: 44px;
-      max-height: 120px;
-      padding: 4px 0;
-      line-height: 1.4;
-      outline: none;
+    .clay-btn-primary {
+      background: #2447C4;
+      color: #FFFFFF;
+      box-shadow:
+        0 10px 20px -4px rgba(36, 71, 196, 0.34),
+        inset 2px 3px 6px rgba(255, 255, 255, 0.36),
+        inset -3px -4px 8px rgba(15, 23, 42, 0.26);
+      transition: transform 140ms ease-out, background-color 140ms ease-out;
     }
-    .send-btn {
-      background: #2563eb;
-      color: #ffffff;
-      border: 0;
-      border-radius: 6px;
-      width: 32px;
-      height: 32px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: background 0.15s ease;
-      margin-bottom: 2px;
-      flex-shrink: 0;
+    .clay-btn-primary:hover {
+      background: #1A369B;
+      transform: translateY(-1px);
     }
-    .send-btn:hover {
-      background: #1d4ed8;
-    }
-    .send-btn:disabled {
-      opacity: 0.4;
+    .clay-btn-primary:disabled {
+      opacity: 0.45;
       cursor: not-allowed;
       transform: none;
     }
-    .input-hint-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.7rem;
-      color: #71717a;
-      padding: 0 2px;
-      font-family: 'JetBrains Mono', monospace;
+    .clay-btn-secondary {
+      background: #FFFFFF;
+      color: #182235;
+      box-shadow:
+        6px 8px 16px rgba(30, 58, 138, 0.08),
+        inset 2px 3px 6px rgba(255, 255, 255, 0.95),
+        inset -3px -4px 8px rgba(148, 163, 184, 0.20);
+      transition: transform 140ms ease-out, background-color 140ms ease-out;
     }
+    .clay-btn-secondary:hover {
+      background: #F8FAFC;
+      transform: translateY(-1px);
+    }
+    .clay-badge-mint {
+      background: #D1FAE5;
+      box-shadow:
+        4px 6px 12px rgba(15, 118, 110, 0.12),
+        inset 2px 3px 6px rgba(255, 255, 255, 0.85),
+        inset -2px -3px 6px rgba(15, 118, 110, 0.15);
+    }
+    .clay-badge-blue {
+      background: #DBEAFE;
+      box-shadow:
+        4px 6px 12px rgba(36, 71, 196, 0.12),
+        inset 2px 3px 6px rgba(255, 255, 255, 0.85),
+        inset -2px -3px 6px rgba(36, 71, 196, 0.15);
+    }
+    .btn-ai-toggle.active {
+      box-shadow:
+        0 0 0 2px #0F766E,
+        0 10px 20px -4px rgba(36, 71, 196, 0.34),
+        inset 2px 3px 6px rgba(255, 255, 255, 0.36);
+    }
+
+    /* Copilot Chat Messages & Scrollbars */
+    .chat-messages::-webkit-scrollbar { width: 6px; }
+    .chat-messages::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+    .chips-carousel::-webkit-scrollbar { height: 4px; }
+    .chips-carousel::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 2px; }
+
     .typing-status {
       display: none;
       align-items: center;
       gap: 6px;
-      color: #38bdf8;
+      color: #2447C4;
       font-size: 0.74rem;
-      font-weight: 500;
+      font-weight: 600;
     }
     .typing-status.active {
-      display: flex;
+      display: inline-flex;
     }
     .spinner-sm {
-      width: 10px;
-      height: 10px;
-      border: 2px solid rgba(56, 189, 248, 0.3);
-      border-top-color: #38bdf8;
+      width: 11px;
+      height: 11px;
+      border: 2px solid rgba(36, 71, 196, 0.25);
+      border-top-color: #2447C4;
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
     }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-    .btn-text-mobile {
-      display: none;
+    /* Dark Mode Toggle Support */
+    html[data-theme="dark"] body {
+      background-color: #0B1120 !important;
+      color: #F1F5F9 !important;
     }
-    .btn-text-full {
-      display: inline;
+    html[data-theme="dark"] .clay-card {
+      background: #151F34 !important;
+      color: #F8FAFC !important;
+      box-shadow: 12px 16px 32px rgba(2, 6, 23, 0.55), inset 2px 3px 8px rgba(255, 255, 255, 0.06) !important;
     }
-    .btn-text-desktop {
-      display: inline;
+    html[data-theme="dark"] .clay-card-soft {
+      background: #1E293B !important;
+      color: #F8FAFC !important;
     }
-
-    @media (max-width: 768px) {
-      .preview-toolbar {
-        height: 52px;
-        padding: 0 10px;
-        overflow: hidden;
-        flex-wrap: nowrap;
-      }
-      .toolbar-left, .toolbar-right {
-        gap: 6px;
-        flex-wrap: nowrap;
-        flex-shrink: 0;
-      }
-      .btn-action {
-        padding: 6px 10px;
-        font-size: 0.78rem;
-        gap: 5px;
-        white-space: nowrap;
-      }
-      .btn-text-full {
-        display: none !important;
-      }
-      .btn-text-mobile {
-        display: inline !important;
-      }
-      .preview-title {
-        display: none !important;
-      }
-      .ai-sidebar {
-        position: fixed;
-        left: 0;
-        right: 0;
-        top: 52px;
-        width: 100%;
-        max-width: 100%;
-        height: calc(100vh - 52px);
-        z-index: 60;
-      }
-      .ai-sidebar.collapsed {
-        margin-right: 0;
-        transform: translateX(100%);
-        pointer-events: none;
-      }
-      .workspace-container {
-        height: calc(100vh - 52px);
-      }
+    html[data-theme="dark"] .clay-inset {
+      background: #0F172A !important;
+      color: #F8FAFC !important;
     }
-
-    @media (max-width: 480px) {
-      .preview-toolbar {
-        height: 50px;
-        padding: 0 8px;
-        gap: 4px;
-      }
-      .toolbar-left, .toolbar-right {
-        gap: 4px;
-      }
-      .btn-action {
-        padding: 6px 8px;
-        font-size: 0.74rem;
-        gap: 4px;
-      }
-      .btn-text-desktop {
-        display: none !important;
-      }
-      .ai-sidebar {
-        top: 50px;
-        height: calc(100vh - 50px);
-      }
-      .workspace-container {
-        height: calc(100vh - 50px);
-      }
+    html[data-theme="dark"] .clay-btn-secondary {
+      background: #1E293B !important;
+      color: #E2E8F0 !important;
     }
+    html[data-theme="dark"] .text-on-surface { color: #F8FAFC !important; }
+    html[data-theme="dark"] .text-on-surface-variant { color: #94A3B8 !important; }
   </style>
+  <script>
+    (function() {
+      var saved = localStorage.getItem("clay_theme");
+      if (saved === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
 </head>
-<body>
-  <!-- Top Navigation Controls -->
-  <nav class="preview-toolbar" aria-label="Portfolio preview controls">
-    <div class="toolbar-left">
-      <a class="btn-action btn-secondary" href="{{ url_for('portfolios.builder', portfolio_id=portfolio.id) }}" title="Back to Editor">
-        <i class="fa-solid fa-arrow-left"></i>
-        <span class="btn-text-full">Back to Editor</span>
-        <span class="btn-text-mobile">Back</span>
-      </a>
-      <span class="preview-title">{{ portfolio.name or 'Portfolio' }} <span class="preview-badge">Live Preview</span></span>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-screen lg:h-screen flex flex-col gap-3 sm:gap-4 p-2.5 sm:p-4 lg:p-5 max-w-[1600px] mx-auto overflow-hidden">
+
+    <!-- Top Navigation Controls -->
+    <nav class="clay-card rounded-clay-lg px-2.5 sm:px-5 py-2.5 sm:py-3 flex items-center justify-between gap-2 shrink-0" aria-label="Portfolio preview controls">
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <a href="{{ url_for('portfolios.builder', portfolio_id=portfolio.id) }}" title="Back to Editor" class="clay-btn-secondary inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-clay-sm font-body text-xs sm:text-label-lg whitespace-nowrap shrink-0">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_back</span>
+          <span class="sm:hidden">Back</span>
+          <span class="hidden sm:inline">Back to Editor</span>
+        </a>
+        <div class="hidden md:flex items-center gap-2.5 pl-1 min-w-0">
+          <span class="font-body text-title-md text-on-surface truncate">{{ portfolio.name or 'Portfolio' }}</span>
+          <span class="clay-badge-mint px-3 py-1 rounded-full font-mono text-mono-sm text-on-secondary-soft uppercase shrink-0">Live Preview</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        <button id="toggle-sidebar-btn" type="button" title="Toggle AI Copilot Assistant" class="btn-ai-toggle clay-btn-primary inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-clay-sm font-body text-xs sm:text-label-lg whitespace-nowrap">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">terminal</span>
+          <span class="sm:hidden">Copilot</span>
+          <span class="hidden sm:inline">Copilot Assistant</span>
+        </button>
+
+        <a href="{{ url_for('portfolios.preview_content', portfolio_id=portfolio.id) }}" target="_blank" rel="noopener" title="Open pure standalone portfolio in a new tab" aria-label="Open in New Tab" class="clay-btn-secondary inline-flex items-center gap-2 px-2.5 sm:px-4 py-2 rounded-clay-sm font-body text-xs sm:text-label-lg whitespace-nowrap">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">open_in_new</span>
+          <span class="hidden lg:inline">Open in New Tab</span>
+        </a>
+
+        <a href="{{ url_for('portfolios.download_portfolio', portfolio_id=portfolio.id) }}" title="Download complete standalone HTML, CSS, and assets package as a ZIP" aria-label="Download ZIP" class="clay-btn-primary inline-flex items-center gap-2 px-2.5 sm:px-4 py-2 rounded-clay-sm font-body text-xs sm:text-label-lg whitespace-nowrap">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">download</span>
+          <span class="hidden lg:inline">Download ZIP</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- Workspace Split View: Live Portfolio Preview + Copilot Assistant -->
+    <div class="relative flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+
+      <!-- Left: Rendered Portfolio Preview Pane -->
+      <main id="preview-pane" class="lg:col-span-12 clay-card rounded-clay-xl p-2.5 sm:p-4 flex flex-col gap-2.5 sm:gap-3 min-h-[75vh] lg:min-h-0">
+        <!-- Browser Address Bar -->
+        <div class="clay-inset rounded-clay-md px-3.5 sm:px-4 py-2 flex items-center justify-between gap-3 shrink-0">
+          <div class="flex items-center gap-1.5" aria-hidden="true">
+            <span class="w-2.5 h-2.5 rounded-full bg-accent-coral opacity-75"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-primary opacity-65"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-secondary opacity-75"></span>
+          </div>
+          <span class="font-mono text-[11px] sm:text-mono-sm text-on-surface-variant truncate">{{ portfolio.name or 'Portfolio' }} &middot; live preview</span>
+          <span class="clay-badge-mint px-2.5 py-0.5 rounded-full font-mono text-[10px] sm:text-mono-sm text-on-secondary-soft shrink-0">LIVE</span>
+        </div>
+
+        <!-- Live Generated Portfolio Iframe -->
+        <div class="clay-inset rounded-clay-lg p-1.5 sm:p-2 flex-1 flex flex-col min-h-0">
+          <iframe id="preview-frame" class="w-full flex-1 rounded-clay-md border-0 bg-[#030712] min-h-[65vh] lg:min-h-0" title="Generated portfolio preview" src="{{ url_for('portfolios.preview_content', portfolio_id=portfolio.id) }}"></iframe>
+        </div>
+      </main>
+
+      <!-- Right: AI Copilot Assistant Sidebar (Collapsed by default) -->
+      <aside id="ai-sidebar" hidden class="fixed inset-x-2.5 bottom-2.5 top-[72px] z-50 lg:static lg:inset-auto lg:col-span-4 clay-card rounded-clay-xl p-4 sm:p-5 flex flex-col gap-3.5 min-h-0" aria-label="AI Live Portfolio Assistant">
+        <!-- Sidebar Header -->
+        <header class="flex items-center justify-between gap-2 pb-1 shrink-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="clay-badge-blue w-8 h-8 shrink-0 rounded-clay-sm flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-base" aria-hidden="true">terminal</span>
+            </span>
+            <span class="font-body text-title-md text-on-surface truncate">Copilot Assistant</span>
+            <span class="clay-badge-mint px-2.5 py-0.5 rounded-full font-mono text-[11px] text-on-secondary-soft shrink-0">Gemini</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="clear-chat-btn" type="button" class="clay-btn-secondary w-8 h-8 rounded-clay-sm flex items-center justify-center text-on-surface-variant" title="Clear chat history" aria-label="Clear chat history">
+              <span class="material-symbols-outlined text-base" aria-hidden="true">delete</span>
+            </button>
+            <button id="close-sidebar-btn" type="button" class="clay-btn-secondary w-8 h-8 rounded-clay-sm flex items-center justify-center text-on-surface-variant" title="Hide assistant" aria-label="Hide assistant">
+              <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Live Chat Messages Thread -->
+        <div id="chat-messages" class="chat-messages clay-inset rounded-clay-lg p-3 flex-1 min-h-0 overflow-y-auto flex flex-col gap-3">
+          <!-- Messages rendered dynamically -->
+        </div>
+
+        <!-- Quick Suggestion Chips -->
+        <div class="flex flex-col gap-1.5 shrink-0">
+          <span class="font-mono text-[11px] text-on-surface-variant uppercase">Quick Actions</span>
+          <div class="chips-carousel flex gap-1.5 overflow-x-auto pb-1">
+            <button type="button" data-prompt="Change theme to deep emerald green with glowing accents" class="chip-btn clay-btn-secondary px-3 py-1.5 rounded-clay-sm font-mono text-[11px] text-on-surface whitespace-nowrap shrink-0">Emerald Palette</button>
+            <button type="button" data-prompt="Make project cards modern bento grid with subtle glowing borders" class="chip-btn clay-btn-secondary px-3 py-1.5 rounded-clay-sm font-mono text-[11px] text-on-surface whitespace-nowrap shrink-0">Bento Grid</button>
+            <button type="button" data-prompt="Refine hero typography balance and ensure full name is cleanly formatted" class="chip-btn clay-btn-secondary px-3 py-1.5 rounded-clay-sm font-mono text-[11px] text-on-surface whitespace-nowrap shrink-0">Hero Type</button>
+            <button type="button" data-prompt="Enhance skill tags with glowing category cards and tech logos" class="chip-btn clay-btn-secondary px-3 py-1.5 rounded-clay-sm font-mono text-[11px] text-on-surface whitespace-nowrap shrink-0">Skill Badges</button>
+            <button type="button" data-prompt="Add clean timeline borders and badges to work experience" class="chip-btn clay-btn-secondary px-3 py-1.5 rounded-clay-sm font-mono text-[11px] text-on-surface whitespace-nowrap shrink-0">Timeline Styling</button>
+          </div>
+        </div>
+
+        <!-- Chat Input Footer -->
+        <div class="flex flex-col gap-1.5 shrink-0">
+          <div class="clay-inset rounded-clay-md p-2 flex items-end gap-2">
+            <textarea id="chat-input" rows="2" placeholder="Ask Copilot to modify styling, layouts, sections, or content..." class="w-full bg-transparent border-0 p-1.5 font-body text-body-sm text-on-surface placeholder:text-on-surface-variant focus:ring-0 resize-none max-h-28"></textarea>
+            <button id="send-chat-btn" type="button" class="clay-btn-primary w-9 h-9 rounded-clay-sm flex items-center justify-center shrink-0" title="Send message (Enter)" aria-label="Send message">
+              <span class="material-symbols-outlined text-base" aria-hidden="true">send</span>
+            </button>
+          </div>
+          <div class="flex items-center justify-between gap-2 px-1">
+            <span id="typing-status" class="typing-status">
+              <span class="spinner-sm"></span> Updating portfolio...
+            </span>
+            <span class="font-mono text-[11px] text-on-surface-variant ml-auto">Press Enter to send</span>
+          </div>
+        </div>
+      </aside>
+
     </div>
-    <div class="toolbar-right">
-      <button id="toggle-sidebar-btn" class="btn-action btn-ai-toggle" type="button" title="Toggle AI Copilot Assistant">
-        <i class="fa-solid fa-code"></i>
-        <span class="btn-text-full">Copilot Assistant</span>
-        <span class="btn-text-mobile">Copilot</span>
-      </button>
-      <a class="btn-action btn-secondary" href="{{ url_for('portfolios.preview_content', portfolio_id=portfolio.id) }}" target="_blank" rel="noopener" title="Open pure standalone portfolio in a new tab" aria-label="Open in New Tab">
-        <i class="fa-solid fa-arrow-up-right-from-square"></i>
-        <span class="btn-text-desktop">Open in New Tab</span>
-      </a>
-      <a class="btn-action btn-primary" href="{{ url_for('portfolios.download_portfolio', portfolio_id=portfolio.id) }}" title="Download complete standalone HTML, CSS, and assets package as a ZIP" aria-label="Download ZIP">
-        <i class="fa-solid fa-download"></i>
-        <span class="btn-text-desktop">Download ZIP</span>
-      </a>
-    </div>
-  </nav>
-
-  <!-- Workspace Container: Split Screen Preview + VS Code Style Sidebar -->
-  <div class="workspace-container">
-    <main class="preview-pane">
-      <iframe id="preview-frame" class="portfolio-frame" title="Generated portfolio preview" src="{{ url_for('portfolios.preview_content', portfolio_id=portfolio.id) }}"></iframe>
-    </main>
-
-    <!-- AI Secondary Sidebar (Collapsed by default) -->
-    <aside id="ai-sidebar" class="ai-sidebar collapsed" aria-label="AI Live Portfolio Assistant">
-      <div class="sidebar-header">
-        <div class="sidebar-brand">
-          <i class="fa-solid fa-terminal" style="color: #38bdf8;"></i>
-          <span>Copilot Assistant</span>
-          <span class="gemini-pill">Gemini 3.6</span>
-        </div>
-        <div class="sidebar-actions">
-          <button id="clear-chat-btn" class="icon-btn" type="button" title="Clear chat history">
-            <i class="fa-solid fa-trash-can"></i>
-          </button>
-          <button id="close-sidebar-btn" class="icon-btn" type="button" title="Hide assistant">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-      </div>
-
-      <!-- Live Chat Messages Thread -->
-      <div id="chat-messages" class="chat-messages">
-        <!-- Messages rendered dynamically -->
-      </div>
-
-      <!-- Quick Suggestion Ideas Tray -->
-      <div class="suggestions-tray">
-        <span class="suggestions-title">Quick Actions</span>
-        <div class="chips-carousel">
-          <button type="button" class="chip-btn" data-prompt="Change theme to deep emerald green with glowing accents">Emerald Palette</button>
-          <button type="button" class="chip-btn" data-prompt="Make project cards modern bento grid with subtle glowing borders">Bento Grid Projects</button>
-          <button type="button" class="chip-btn" data-prompt="Refine hero typography balance and ensure full name is cleanly formatted">Hero Typography</button>
-          <button type="button" class="chip-btn" data-prompt="Enhance skill tags with glowing category cards and tech logos">Skill Badges</button>
-          <button type="button" class="chip-btn" data-prompt="Add clean timeline borders and badges to work experience">Timeline Styling</button>
-        </div>
-      </div>
-
-      <!-- Chat Input Footer -->
-      <div class="chat-footer">
-        <div class="input-box-wrapper">
-          <textarea id="chat-input" class="chat-textarea" rows="2" placeholder="Ask Copilot to modify styling, layouts, sections, or content..."></textarea>
-          <button id="send-chat-btn" class="send-btn" type="button" title="Send message (Enter)">
-            <i class="fa-solid fa-paper-plane" style="font-size: 0.75rem;"></i>
-          </button>
-        </div>
-        <div class="input-hint-row">
-          <span id="typing-status" class="typing-status"><span class="spinner-sm"></span> Applying modifications with Gemini...</span>
-          <span class="hint-text">Press <kbd style="background: #27272a; border: 1px solid #3f3f46; padding: 1px 4px; border-radius: 3px; color: #d4d4d8;">Enter</kbd> to send</span>
-        </div>
-      </div>
-    </aside>
   </div>
 
   <script>
@@ -613,13 +330,13 @@
       const closeBtn = document.getElementById('close-sidebar-btn');
       const clearBtn = document.getElementById('clear-chat-btn');
       const sidebar = document.getElementById('ai-sidebar');
+      const previewPane = document.getElementById('preview-pane');
       const chatMessages = document.getElementById('chat-messages');
       const chatInput = document.getElementById('chat-input');
       const sendBtn = document.getElementById('send-chat-btn');
       const typingStatus = document.getElementById('typing-status');
       const previewFrame = document.getElementById('preview-frame');
 
-      // Default welcome message
       const defaultHistory = [
         {
           role: 'assistant',
@@ -647,40 +364,41 @@
       function renderChat() {
         chatMessages.innerHTML = '';
         history.forEach(msg => {
-          const group = document.createElement('div');
-          group.className = `message-group ${msg.role}`;
-
-          const header = document.createElement('div');
-          header.className = 'message-header';
-          
-          const senderTag = document.createElement('span');
-          senderTag.className = 'sender-tag';
-          if (msg.role === 'user') {
-            senderTag.innerHTML = '<i class="fa-solid fa-user" style="font-size: 0.65rem;"></i> You';
-          } else {
-            senderTag.innerHTML = '<i class="fa-solid fa-terminal" style="font-size: 0.65rem;"></i> Copilot';
-          }
-
-          const timeEl = document.createElement('span');
-          timeEl.textContent = msg.time || '';
-
-          header.appendChild(senderTag);
-          header.appendChild(timeEl);
-
           const card = document.createElement('div');
-          card.className = 'message-card';
-          card.textContent = msg.text;
+          const isUser = msg.role === 'user';
+          card.className = isUser
+            ? 'clay-btn-primary rounded-clay-md p-3.5 flex flex-col gap-1'
+            : 'clay-card-soft rounded-clay-md p-3.5 flex flex-col gap-1.5';
 
-          if (msg.role === 'assistant' && msg.status) {
-            const badge = document.createElement('div');
-            badge.className = 'message-badge';
-            badge.innerHTML = '<i class="fa-solid fa-check" style="font-size: 0.6rem;"></i> ' + msg.status;
-            card.appendChild(badge);
+          const header = document.createElement('span');
+          header.className = isUser
+            ? 'font-mono text-[11px] text-on-primary opacity-80'
+            : 'font-mono text-[11px] text-primary';
+          header.textContent = `${isUser ? 'You' : 'Copilot'} · ${msg.time || ''}`;
+
+          const body = document.createElement('p');
+          body.className = isUser
+            ? 'font-body text-body-sm text-on-primary whitespace-pre-wrap break-words'
+            : 'font-body text-body-sm text-on-surface whitespace-pre-wrap break-words';
+          body.textContent = msg.text;
+
+          card.appendChild(header);
+          card.appendChild(body);
+
+          if (!isUser && msg.status) {
+            const badgeWrap = document.createElement('div');
+            badgeWrap.className = 'inline-flex pt-0.5';
+            const badge = document.createElement('span');
+            badge.className = 'clay-badge-mint inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-mono text-[11px] text-on-secondary-soft';
+            badge.innerHTML = '<span class="material-symbols-outlined text-xs" aria-hidden="true">check</span> ';
+            const statusText = document.createElement('span');
+            statusText.textContent = msg.status;
+            badge.appendChild(statusText);
+            badgeWrap.appendChild(badge);
+            card.appendChild(badgeWrap);
           }
 
-          group.appendChild(header);
-          group.appendChild(card);
-          chatMessages.appendChild(group);
+          chatMessages.appendChild(card);
         });
 
         chatMessages.scrollTop = chatMessages.scrollHeight;
@@ -688,22 +406,25 @@
 
       renderChat();
 
-      // Toggle Sidebar
-      function toggleSidebar() {
-        sidebar.classList.toggle('collapsed');
-        toggleBtn.classList.toggle('active', !sidebar.classList.contains('collapsed'));
-        if (!sidebar.classList.contains('collapsed')) {
-          chatInput.focus();
+      function setSidebarOpen(isOpen) {
+        if (!sidebar || !previewPane) return;
+        sidebar.hidden = !isOpen;
+        previewPane.classList.toggle('lg:col-span-8', isOpen);
+        previewPane.classList.toggle('lg:col-span-12', !isOpen);
+        toggleBtn?.classList.toggle('active', isOpen);
+        if (isOpen) {
+          chatInput?.focus();
         }
       }
 
-      toggleBtn?.addEventListener('click', toggleSidebar);
-      closeBtn?.addEventListener('click', () => {
-        sidebar.classList.add('collapsed');
-        toggleBtn.classList.remove('active');
+      toggleBtn?.addEventListener('click', () => {
+        setSidebarOpen(sidebar.hidden);
       });
 
-      // Clear History
+      closeBtn?.addEventListener('click', () => {
+        setSidebarOpen(false);
+      });
+
       clearBtn?.addEventListener('click', () => {
         if (confirm('Clear assistant conversation history?')) {
           history = defaultHistory;
@@ -712,22 +433,18 @@
         }
       });
 
-      // Quick Chips
       document.querySelectorAll('.chip-btn').forEach(chip => {
         chip.addEventListener('click', () => {
-          chatInput.value = chip.dataset.prompt;
+          chatInput.value = chip.dataset.prompt || '';
           chatInput.focus();
         });
       });
 
-      // Send Message Function
       async function handleSendMessage() {
         const text = chatInput.value.trim();
         if (!text) return;
 
         const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-        // Add user message
         history.push({ role: 'user', text, time });
         saveHistory(history);
         renderChat();
@@ -771,7 +488,6 @@
           if (contentType.includes('application/json')) {
             data = await res.json();
           } else {
-            const raw = await res.text();
             throw new Error('Server returned an unexpected response format.');
           }
 
@@ -779,11 +495,9 @@
             throw new Error(data.message || 'Failed to modify portfolio with AI.');
           }
 
-          // Reload iframe preview seamlessly with cache buster
           const contentUrl = "{{ url_for('portfolios.preview_content', portfolio_id=portfolio.id) }}";
           previewFrame.src = contentUrl + '?t=' + Date.now();
 
-          // Add assistant confirmation message
           const aiTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
           history.push({
             role: 'assistant',
@@ -807,7 +521,7 @@
           }
           history.push({
             role: 'assistant',
-            text: `⚠️ ${friendlyError}`,
+            text: `Error: ${friendlyError}`,
             time: errTime
           });
           saveHistory(history);
