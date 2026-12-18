@@ -1,124 +1,468 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="AI Portfolio Builder - AI-Powered Developer & Designer Portfolio Generator">
-    <title>AI Portfolio Builder | AI-Powered Portfolio Generator</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI Portfolio Builder - AI-Powered Developer &amp; Designer Portfolio Generator">
+  <title>AI Portfolio Builder | AI-Powered Portfolio Generator</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#2447C4',
+            'primary-container': '#1A369B',
+            'on-primary': '#FFFFFF',
+            'secondary': '#0F766E',
+            'secondary-soft': '#CCFBF1',
+            'on-secondary-soft': '#115E59',
+            'accent-coral': '#C2410C',
+            'accent-coral-soft': '#FFEDD5',
+            'surface': '#EAF0F8',
+            'surface-clay': '#FFFFFF',
+            'surface-recessed': '#F3F6FB',
+            'on-surface': '#182235',
+            'on-surface-variant': '#475569',
+            'outline-variant': '#D5DFEE',
+          },
+          fontFamily: {
+            'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'mono': ['"Source Code Pro"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['54px', { lineHeight: '60px', letterSpacing: '-1.4px', fontWeight: '800' }],
+            'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.8px', fontWeight: '800' }],
+            'headline-lg': ['38px', { lineHeight: '44px', letterSpacing: '-0.9px', fontWeight: '700' }],
+            'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'title-md': ['17px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+            'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '400' }],
+            'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+            'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+          },
+          borderRadius: {
+            'clay-xl': '32px',
+            'clay-lg': '24px',
+            'clay-md': '18px',
+            'clay-sm': '14px',
+            'full': '9999px',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    html, body {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+
+    /* Signature Claymorphism Surfaces */
+    .clay-card {
+      background: #FFFFFF;
+      box-shadow:
+        14px 18px 34px rgba(30, 58, 138, 0.10),
+        inset 4px 6px 14px rgba(255, 255, 255, 0.95),
+        inset -6px -8px 16px rgba(148, 163, 184, 0.22);
+    }
+    .clay-card-soft {
+      background: #F4F7FC;
+      box-shadow:
+        8px 10px 20px rgba(30, 58, 138, 0.06),
+        inset 3px 4px 10px rgba(255, 255, 255, 0.95),
+        inset -4px -5px 10px rgba(148, 163, 184, 0.18);
+    }
+    .clay-inset {
+      background: #EAF0F8;
+      box-shadow:
+        inset 4px 5px 10px rgba(148, 163, 184, 0.24),
+        inset -3px -4px 8px rgba(255, 255, 255, 0.85);
+    }
+    .clay-btn-primary {
+      background: #2447C4;
+      box-shadow:
+        0 12px 24px -4px rgba(36, 71, 196, 0.36),
+        inset 2px 4px 8px rgba(255, 255, 255, 0.38),
+        inset -3px -5px 10px rgba(15, 23, 42, 0.28);
+      transition: transform 140ms ease-out, background-color 140ms ease-out;
+    }
+    .clay-btn-primary:hover {
+      background: #1A369B;
+      transform: translateY(-2px);
+    }
+    .clay-btn-primary:active {
+      transform: translateY(1px);
+    }
+    .clay-btn-secondary {
+      background: #FFFFFF;
+      box-shadow:
+        8px 10px 20px rgba(30, 58, 138, 0.08),
+        inset 2px 3px 8px rgba(255, 255, 255, 0.95),
+        inset -3px -4px 10px rgba(148, 163, 184, 0.22);
+      transition: transform 140ms ease-out, background-color 140ms ease-out;
+    }
+    .clay-btn-secondary:hover {
+      background: #F8FAFC;
+      transform: translateY(-2px);
+    }
+    .clay-badge-mint {
+      background: #D1FAE5;
+      box-shadow:
+        4px 6px 12px rgba(15, 118, 110, 0.12),
+        inset 2px 3px 6px rgba(255, 255, 255, 0.85),
+        inset -2px -3px 6px rgba(15, 118, 110, 0.15);
+    }
+    .clay-badge-blue {
+      background: #DBEAFE;
+      box-shadow:
+        4px 6px 12px rgba(36, 71, 196, 0.12),
+        inset 2px 3px 6px rgba(255, 255, 255, 0.85),
+        inset -2px -3px 6px rgba(36, 71, 196, 0.15);
+    }
+    .clay-badge-coral {
+      background: #FFEDD5;
+      box-shadow:
+        4px 6px 12px rgba(194, 65, 12, 0.12),
+        inset 2px 3px 6px rgba(255, 255, 255, 0.85),
+        inset -2px -3px 6px rgba(194, 65, 12, 0.15);
+    }
+
+    /* Moving Clay Background Objects */
+    .clay-orb-blue {
+      background: radial-gradient(circle at 32% 28%, #FFFFFF 0%, #BFDBFE 45%, #93C5FD 100%);
+      box-shadow:
+        18px 24px 40px rgba(36, 71, 196, 0.14),
+        inset -10px -12px 24px rgba(36, 71, 196, 0.18),
+        inset 8px 8px 18px rgba(255, 255, 255, 0.9);
+    }
+    .clay-orb-mint {
+      background: radial-gradient(circle at 30% 28%, #FFFFFF 0%, #A7F3D0 48%, #6EE7B7 100%);
+      box-shadow:
+        16px 20px 36px rgba(15, 118, 110, 0.12),
+        inset -8px -10px 20px rgba(15, 118, 110, 0.18),
+        inset 8px 8px 16px rgba(255, 255, 255, 0.9);
+    }
+    .clay-orb-coral {
+      background: radial-gradient(circle at 32% 28%, #FFFFFF 0%, #FED7AA 48%, #FDBA74 100%);
+      box-shadow:
+        16px 20px 36px rgba(194, 65, 12, 0.12),
+        inset -8px -10px 20px rgba(194, 65, 12, 0.18),
+        inset 8px 8px 16px rgba(255, 255, 255, 0.9);
+    }
+    .clay-pill-float {
+      background: linear-gradient(145deg, #FFFFFF 0%, #DCE6F7 100%);
+      box-shadow:
+        14px 18px 30px rgba(30, 58, 138, 0.10),
+        inset 4px 5px 10px rgba(255, 255, 255, 0.95),
+        inset -5px -6px 12px rgba(148, 163, 184, 0.24);
+    }
+
+    @keyframes clay-float-a {
+      0%, 100% { transform: translate3d(0px, 0px, 0px) rotate(0deg); }
+      50% { transform: translate3d(24px, -22px, 0px) rotate(8deg); }
+    }
+    @keyframes clay-float-b {
+      0%, 100% { transform: translate3d(0px, 0px, 0px) rotate(-6deg); }
+      50% { transform: translate3d(-26px, 20px, 0px) rotate(6deg); }
+    }
+    @keyframes clay-float-c {
+      0%, 100% { transform: translate3d(0px, 0px, 0px); }
+      50% { transform: translate3d(18px, 24px, 0px); }
+    }
+    .anim-clay-a { animation: clay-float-a 14s ease-in-out infinite; }
+    .anim-clay-b { animation: clay-float-b 18s ease-in-out infinite; }
+    .anim-clay-c { animation: clay-float-c 16s ease-in-out infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .anim-clay-a, .anim-clay-b, .anim-clay-c {
+        animation: none !important;
+      }
+    }
+  </style>
 </head>
-<body>
-    <main class="page-shell">
-        <nav class="topbar" aria-label="Main navigation">
-            <a class="brand" href="{{ url_for('main.home') }}">
-                <span class="brand-mark" aria-hidden="true">AI</span>
-                <span>AI Portfolio Builder</span>
-            </a>
-            <div class="topbar-actions">
-                <a class="btn-primary" href="{{ url_for('auth.login') }}">
-                    <span>Sign In</span>
-                    <i class="fa-solid fa-arrow-right" style="font-size: 0.8rem;"></i>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation -->
+    <header class="pt-4 sm:pt-6 px-4 sm:px-6 lg:px-10">
+      <nav class="max-w-7xl mx-auto clay-card rounded-clay-lg px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between gap-3 sm:gap-4" aria-label="Main navigation">
+        <a href="{{ url_for('main.home') }}" class="inline-flex items-center gap-2.5 sm:gap-3 text-on-surface hover:text-primary transition-colors min-w-0">
+          <span class="w-9 h-9 shrink-0 clay-btn-primary rounded-clay-sm flex items-center justify-center font-mono text-mono-sm text-on-primary" aria-hidden="true">AI</span>
+          <span class="font-body text-[15px] sm:text-title-md text-on-surface truncate">AI Portfolio Builder</span>
+        </a>
+
+        <div class="flex items-center gap-4 sm:gap-6 shrink-0">
+          <a href="#features" class="hidden sm:inline-block font-body text-label-lg text-on-surface-variant hover:text-on-surface transition-colors">
+            Capabilities
+          </a>
+          <a href="{{ url_for('auth.login') }}" class="clay-btn-primary inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-clay-sm text-on-primary font-body text-label-lg whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <span>Sign In</span>
+            <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+      </nav>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-10 pt-4 space-y-2" role="alert" aria-live="polite">
+          {% for category, message in messages %}
+            <div class="clay-card rounded-clay-md px-4 py-3 flex items-center justify-between gap-3 border border-outline-variant">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="{% if category == 'error' %}clay-badge-coral text-accent-coral{% elif category == 'success' %}clay-badge-mint text-secondary{% else %}clay-badge-blue text-primary{% endif %} w-8 h-8 shrink-0 rounded-clay-sm flex items-center justify-center">
+                  <span class="material-symbols-outlined text-base" aria-hidden="true">
+                    {% if category == 'error' %}error{% elif category == 'success' %}check_circle{% else %}info{% endif %}
+                  </span>
+                </span>
+                <span class="font-body text-body-sm text-on-surface">{{ message }}</span>
+              </div>
+              <button type="button" onclick="this.parentElement.remove()" class="text-on-surface-variant hover:text-on-surface p-1 rounded-clay-sm" aria-label="Dismiss message">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
+              </button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main id="top" class="flex-1">
+
+      <!-- Hero Section with Moving Clay Objects -->
+      <section class="relative overflow-hidden py-10 sm:py-12 lg:py-16" aria-labelledby="hero-title">
+        <!-- Floating 3D Clay Spheres & Capsules in Background -->
+        <div class="absolute inset-0 pointer-events-none select-none z-0" aria-hidden="true">
+          <div class="anim-clay-a clay-orb-blue w-44 h-44 rounded-full absolute -top-8 left-12 opacity-80"></div>
+          <div class="anim-clay-b clay-orb-mint w-32 h-32 rounded-full absolute top-24 right-1/3 opacity-75"></div>
+          <div class="anim-clay-c clay-orb-coral w-28 h-28 rounded-full absolute bottom-12 left-1/3 opacity-75"></div>
+          <div class="anim-clay-a clay-pill-float w-48 h-20 rounded-full absolute bottom-8 right-12 opacity-80" style="animation-delay: -5s;"></div>
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+
+            <!-- Left: Tactile Copy & Actions -->
+            <div class="lg:col-span-7 flex flex-col gap-6 pt-2">
+              <div class="inline-flex">
+                <span class="clay-badge-mint px-4 py-1.5 rounded-full font-mono text-mono-sm text-on-secondary-soft uppercase">
+                  Portfolio Architecture &middot; Build 2026.09
+                </span>
+              </div>
+
+              <h1 id="hero-title" class="font-headline text-display-lg-mobile lg:text-display-lg text-on-surface text-balance">
+                Ship a developer portfolio built from your real code.
+              </h1>
+
+              <p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">
+                Turn your engineering skills, GitHub repositories, and work history into a clean, self-contained web portfolio in seconds&mdash;then refine it in natural language and export static code.
+              </p>
+
+              <div class="flex flex-wrap items-center gap-4 pt-1">
+                <a href="{{ url_for('auth.login') }}" class="clay-btn-primary inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3.5 rounded-clay-md text-on-primary font-body text-label-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                  <span>Create Your Portfolio</span>
+                  <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
                 </a>
-            </div>
-        </nav>
 
-        <section class="landing-hero" aria-labelledby="hero-title">
-            <div class="hero-copy-block">
-                <span class="eyebrow"><i class="fa-solid fa-wand-magic-sparkles"></i> AI-Powered Portfolio Architecture</span>
-                <h1 class="hero-headline" id="hero-title">
-                    Architect Your Developer Legacy with <span class="gradient-text">Generative AI</span>
-                </h1>
-                <p class="hero-subtitle">
-                    Transform your engineering skills, GitHub repositories, and work history into a bespoke, high-performance web portfolio in seconds.
-                </p>
-                <div class="hero-ctas">
-                    <a class="btn-primary" href="{{ url_for('auth.login') }}">
-                        <span>Create Your Portfolio</span>
-                        <i class="fa-solid fa-arrow-right" style="font-size: 0.8rem;"></i>
-                    </a>
-                    <a class="btn-secondary" href="#features">
-                        <i class="fa-solid fa-layer-group"></i>
-                        <span>Explore Capabilities</span>
-                    </a>
+                <a href="#features" class="clay-btn-secondary inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3.5 rounded-clay-md text-on-surface font-body text-label-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                  <span>Explore Capabilities</span>
+                </a>
+              </div>
+
+              <!-- Grounded Spec Pills -->
+              <dl class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                <div class="clay-card-soft rounded-clay-md p-4 flex flex-col gap-1">
+                  <dt class="font-mono text-mono-sm text-on-surface-variant uppercase">Inputs</dt>
+                  <dd class="font-body text-body-sm text-on-surface">GitHub repos &amp; CV</dd>
                 </div>
-            </div>
-
-            <div class="glass-card hero-glass-preview" aria-label="Live System Highlights">
-                <div class="preview-status-row">
-                    <span>GENERATION PIPELINE</span>
-                    <span class="live-indicator"><span class="indicator-dot"></span> OPERATIONAL</span>
+                <div class="clay-card-soft rounded-clay-md p-4 flex flex-col gap-1">
+                  <dt class="font-mono text-mono-sm text-on-surface-variant uppercase">Output</dt>
+                  <dd class="font-body text-body-sm text-on-surface">Standalone HTML &amp; CSS</dd>
                 </div>
-                <div class="feature-signal-list">
-                    <div class="feature-signal-item">
-                        <div class="signal-icon-box"><i class="fa-solid fa-microchip"></i></div>
-                        <span>Gemini 3.6 Flash Engine</span>
-                        <strong>ACTIVE</strong>
-                    </div>
-                    <div class="feature-signal-item">
-                        <div class="signal-icon-box"><i class="fa-solid fa-code"></i></div>
-                        <span>Devicon SVG Technology Logos</span>
-                        <strong>VERIFIED</strong>
-                    </div>
-                    <div class="feature-signal-item">
-                        <div class="signal-icon-box"><i class="fa-solid fa-terminal"></i></div>
-                        <span>VS Code Copilot Live Editor</span>
-                        <strong>CONNECTED</strong>
-                    </div>
-                    <div class="feature-signal-item">
-                        <div class="signal-icon-box"><i class="fa-solid fa-box-archive"></i></div>
-                        <span>Standalone ZIP Code Export</span>
-                        <strong>READY</strong>
-                    </div>
+                <div class="clay-card-soft rounded-clay-md p-4 flex flex-col gap-1">
+                  <dt class="font-mono text-mono-sm text-on-surface-variant uppercase">Deploy</dt>
+                  <dd class="font-body text-body-sm text-on-surface">Vercel, Netlify, Pages</dd>
                 </div>
-                <div class="preview-status-row" style="border-top: 1px solid rgba(255,255,255,0.08); border-bottom: 0; padding-top: 16px; padding-bottom: 0;">
-                    <span>BUILD 2026.09</span>
-                    <span style="color: var(--accent-cyan); font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;">ZERO LATENCY POOL</span>
+              </dl>
+            </div>
+
+            <!-- Right: Claymorphism Pipeline Workbench Card -->
+            <div class="lg:col-span-5">
+              <article class="clay-card rounded-clay-xl p-5 sm:p-6 flex flex-col gap-5" aria-label="Live System Highlights">
+                <!-- Header -->
+                <header class="flex items-center justify-between gap-4 px-1">
+                  <span class="font-mono text-mono-sm text-on-surface">generation.pipeline</span>
+                  <span class="clay-badge-mint px-3 py-1 rounded-full font-mono text-mono-sm text-on-secondary-soft">OPERATIONAL</span>
+                </header>
+
+                <!-- Recessed Portfolio Snapshot -->
+                <div class="clay-inset rounded-clay-lg p-3.5 sm:p-4">
+                  <div class="clay-card rounded-clay-md p-4 flex flex-col gap-2.5">
+                    <div class="flex items-baseline justify-between gap-2">
+                      <span class="font-body text-title-md text-on-surface">Maya Lin</span>
+                      <span class="font-mono text-mono-sm text-on-surface-variant">San Francisco</span>
+                    </div>
+                    <p class="font-body text-body-sm text-on-surface-variant">
+                      Staff Systems Engineer &mdash; Distributed storage, Rust runtimes, and developer tooling.
+                    </p>
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                      <span class="clay-card-soft px-2.5 py-1 rounded-clay-sm font-mono text-mono-sm text-on-surface">Rust</span>
+                      <span class="clay-card-soft px-2.5 py-1 rounded-clay-sm font-mono text-mono-sm text-on-surface">TypeScript</span>
+                      <span class="clay-card-soft px-2.5 py-1 rounded-clay-sm font-mono text-mono-sm text-on-surface">Python</span>
+                      <span class="clay-card-soft px-2.5 py-1 rounded-clay-sm font-mono text-mono-sm text-on-surface">Docker</span>
+                    </div>
+                  </div>
                 </div>
-            </div>
-        </section>
 
-        <section class="bento-section" id="features" aria-labelledby="bento-title">
-            <div class="section-header-block">
-                <span class="eyebrow"><i class="fa-solid fa-shapes"></i> Engineering Features</span>
-                <h2 id="bento-title">Built for Modern Tech Professionals</h2>
-                <p>Everything you need to craft, customize, and deploy an industry-standard developer portfolio.</p>
-            </div>
-
-            <div class="bento-grid">
-                <article class="glass-card bento-card">
-                    <div>
-                        <div class="bento-card-icon"><i class="fa-solid fa-terminal"></i></div>
-                        <h3>Copilot Live Editing</h3>
-                        <p>Ask our built-in Copilot assistant to modify themes, layouts, color accents, and copy in natural language with instant live preview updates.</p>
+                <!-- Pipeline Readout Rows -->
+                <div class="flex flex-col gap-2.5">
+                  <div class="clay-card-soft rounded-clay-md px-4 py-3 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <span class="clay-badge-blue w-8 h-8 shrink-0 rounded-clay-sm flex items-center justify-center text-primary">
+                        <span class="material-symbols-outlined text-base" aria-hidden="true">memory</span>
+                      </span>
+                      <span class="font-body text-body-sm text-on-surface">Gemini 3.6 Flash Engine</span>
                     </div>
-                </article>
+                    <span class="font-mono text-mono-sm text-secondary shrink-0">ACTIVE</span>
+                  </div>
 
-                <article class="glass-card bento-card">
-                    <div>
-                        <div class="bento-card-icon" style="background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.25); color: #38bdf8;"><i class="fa-solid fa-code-branch"></i></div>
-                        <h3>Official Tech SVG Vectors</h3>
-                        <p>Enforced Devicon and FontAwesome vector brand graphics for Python, Java, React, TypeScript, Supabase, Docker, and 20+ technologies.</p>
+                  <div class="clay-card-soft rounded-clay-md px-4 py-3 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <span class="clay-badge-mint w-8 h-8 shrink-0 rounded-clay-sm flex items-center justify-center text-secondary">
+                        <span class="material-symbols-outlined text-base" aria-hidden="true">code</span>
+                      </span>
+                      <span class="font-body text-body-sm text-on-surface">Devicon SVG Technology Logos</span>
                     </div>
-                </article>
+                    <span class="font-mono text-mono-sm text-secondary shrink-0">VERIFIED</span>
+                  </div>
 
-                <article class="glass-card bento-card">
-                    <div>
-                        <div class="bento-card-icon" style="background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.25); color: #34d399;"><i class="fa-solid fa-file-zipper"></i></div>
-                        <h3>Standalone Code Export</h3>
-                        <p>Download your complete portfolio as clean, self-contained HTML and CSS ready to host on Vercel, Netlify, or GitHub Pages with zero vendor lock-in.</p>
+                  <div class="clay-card-soft rounded-clay-md px-4 py-3 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <span class="clay-badge-coral w-8 h-8 shrink-0 rounded-clay-sm flex items-center justify-center text-accent-coral">
+                        <span class="material-symbols-outlined text-base" aria-hidden="true">terminal</span>
+                      </span>
+                      <span class="font-body text-body-sm text-on-surface">VS Code Copilot Live Editor</span>
                     </div>
-                </article>
+                    <span class="font-mono text-mono-sm text-secondary shrink-0">CONNECTED</span>
+                  </div>
+
+                  <div class="clay-card-soft rounded-clay-md px-4 py-3 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <span class="clay-badge-blue w-8 h-8 shrink-0 rounded-clay-sm flex items-center justify-center text-primary">
+                        <span class="material-symbols-outlined text-base" aria-hidden="true">folder_zip</span>
+                      </span>
+                      <span class="font-body text-body-sm text-on-surface">Standalone ZIP Code Export</span>
+                    </div>
+                    <span class="font-mono text-mono-sm text-secondary shrink-0">READY</span>
+                  </div>
+                </div>
+
+                <!-- Footer -->
+                <footer class="flex items-center justify-between gap-4 px-1 pt-1">
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">BUILD 2026.09</span>
+                  <span class="font-mono text-mono-sm text-primary">ZERO LATENCY POOL</span>
+                </footer>
+              </article>
             </div>
-        </section>
 
-        <footer class="landing-footer">
-            <span>AI Portfolio Builder &bull; AI Portfolio Architecture Platform</span>
-            <span>Powered by Gemini &amp; Tailwind CSS</span>
-        </footer>
+          </div>
+        </div>
+      </section>
+
+      <!-- Engineering Features Section -->
+      <section id="features" class="py-10 sm:py-12 lg:py-16" aria-labelledby="bento-title">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 flex flex-col gap-10">
+
+          <div class="flex flex-col gap-3 max-w-2xl">
+            <div class="inline-flex">
+              <span class="clay-badge-blue px-4 py-1.5 rounded-full font-mono text-mono-sm text-primary uppercase">Engineering Features</span>
+            </div>
+            <h2 id="bento-title" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface text-balance">
+              Built for modern tech professionals.
+            </h2>
+            <p class="font-body text-body-lg text-on-surface-variant text-pretty">
+              Everything you need to craft, customize, and deploy an industry-standard developer portfolio.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-7 items-stretch">
+            <article class="clay-card rounded-clay-xl p-6 sm:p-7 flex flex-col gap-4">
+              <div class="flex items-center justify-between gap-3">
+                <span class="clay-badge-blue w-12 h-12 rounded-clay-md flex items-center justify-center text-primary">
+                  <span class="material-symbols-outlined text-2xl" aria-hidden="true">terminal</span>
+                </span>
+                <span class="font-mono text-mono-sm text-on-surface-variant">LIVE EDITOR</span>
+              </div>
+              <h3 class="font-body text-title-md text-on-surface">Copilot Live Editing</h3>
+              <p class="font-body text-body-md text-on-surface-variant text-pretty">
+                Ask the built-in Copilot assistant to modify themes, layouts, color accents, and copy in natural language with instant live preview updates.
+              </p>
+            </article>
+
+            <article class="clay-card rounded-clay-xl p-6 sm:p-7 flex flex-col gap-4">
+              <div class="flex items-center justify-between gap-3">
+                <span class="clay-badge-mint w-12 h-12 rounded-clay-md flex items-center justify-center text-secondary">
+                  <span class="material-symbols-outlined text-2xl" aria-hidden="true">code_blocks</span>
+                </span>
+                <span class="font-mono text-mono-sm text-on-surface-variant">VECTOR STACK</span>
+              </div>
+              <h3 class="font-body text-title-md text-on-surface">Official Tech SVG Vectors</h3>
+              <p class="font-body text-body-md text-on-surface-variant text-pretty">
+                Enforced Devicon and vector brand graphics for Python, Java, React, TypeScript, Supabase, Docker, and 20+ technologies.
+              </p>
+            </article>
+
+            <article class="clay-card rounded-clay-xl p-6 sm:p-7 flex flex-col gap-4">
+              <div class="flex items-center justify-between gap-3">
+                <span class="clay-badge-coral w-12 h-12 rounded-clay-md flex items-center justify-center text-accent-coral">
+                  <span class="material-symbols-outlined text-2xl" aria-hidden="true">folder_zip</span>
+                </span>
+                <span class="font-mono text-mono-sm text-on-surface-variant">STATIC EXPORT</span>
+              </div>
+              <h3 class="font-body text-title-md text-on-surface">Standalone Code Export</h3>
+              <p class="font-body text-body-md text-on-surface-variant text-pretty">
+                Download your complete portfolio as clean, self-contained HTML and CSS ready to host on Vercel, Netlify, or GitHub Pages with zero vendor lock-in.
+              </p>
+            </article>
+          </div>
+
+        </div>
+      </section>
+
     </main>
+
+    <!-- Footer -->
+    <footer class="pb-8 pt-4 px-4 sm:px-6 lg:px-10">
+      <div class="max-w-7xl mx-auto clay-card rounded-clay-lg px-5 sm:px-6 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <span class="font-body text-body-sm text-on-surface-variant">
+          AI Portfolio Builder &middot; AI Portfolio Architecture Platform
+        </span>
+        <span class="font-mono text-mono-sm text-on-surface-variant">
+          Powered by Gemini &amp; Tailwind CSS
+        </span>
+      </div>
+    </footer>
+
+  </div>
 </body>
 </html>
