@@ -243,10 +243,10 @@
     </nav>
 
     <!-- Workspace Split View: Live Portfolio Preview + Copilot Assistant -->
-    <div class="relative flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+    <div class="relative flex-1 min-h-0 flex flex-col lg:flex-row gap-4 sm:gap-5 items-stretch">
 
       <!-- Left: Rendered Portfolio Preview Pane -->
-      <main id="preview-pane" class="lg:col-span-12 clay-card rounded-clay-xl p-2.5 sm:p-4 flex flex-col gap-2.5 sm:gap-3 min-h-[75vh] lg:min-h-0">
+      <main id="preview-pane" class="flex-1 min-w-0 clay-card rounded-clay-xl p-2.5 sm:p-3.5 flex flex-col gap-2.5 sm:gap-3 min-h-[75vh] lg:min-h-0">
         <!-- Browser Address Bar -->
         <div class="clay-inset rounded-clay-md px-3.5 sm:px-4 py-2 flex items-center justify-between gap-3 shrink-0">
           <div class="flex items-center gap-1.5" aria-hidden="true">
@@ -265,15 +265,15 @@
       </main>
 
       <!-- Right: AI Copilot Assistant Sidebar (Collapsed by default) -->
-      <aside id="ai-sidebar" hidden class="fixed inset-x-2.5 bottom-2.5 top-[72px] z-50 lg:static lg:inset-auto lg:col-span-4 clay-card rounded-clay-xl p-4 sm:p-5 flex flex-col gap-3.5 min-h-0" aria-label="AI Live Portfolio Assistant">
+      <aside id="ai-sidebar" hidden class="fixed inset-x-2.5 bottom-2.5 top-[72px] z-50 lg:static lg:inset-auto w-auto lg:w-[370px] shrink-0 clay-card rounded-clay-xl p-4 flex flex-col gap-3.5 min-h-0" aria-label="AI Live Portfolio Assistant">
         <!-- Sidebar Header -->
         <header class="flex items-center justify-between gap-2 pb-1 shrink-0">
           <div class="flex items-center gap-2 min-w-0">
             <span class="clay-badge-blue w-8 h-8 shrink-0 rounded-clay-sm flex items-center justify-center text-primary">
               <span class="material-symbols-outlined text-base" aria-hidden="true">terminal</span>
             </span>
-            <span class="font-body text-title-md text-on-surface truncate">Copilot Assistant</span>
-            <span class="clay-badge-mint px-2.5 py-0.5 rounded-full font-mono text-[11px] text-on-secondary-soft shrink-0">Gemini</span>
+            <span class="font-body text-title-md text-on-surface truncate">Copilot</span>
+            <span class="clay-badge-mint px-2.5 py-0.5 rounded-full font-mono text-[11px] text-on-secondary-soft shrink-0">Gemini 3.6</span>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button id="clear-chat-btn" type="button" class="clay-btn-secondary w-8 h-8 rounded-clay-sm flex items-center justify-center text-on-surface-variant" title="Clear chat history" aria-label="Clear chat history">
@@ -407,10 +407,8 @@
       renderChat();
 
       function setSidebarOpen(isOpen) {
-        if (!sidebar || !previewPane) return;
+        if (!sidebar) return;
         sidebar.hidden = !isOpen;
-        previewPane.classList.toggle('lg:col-span-8', isOpen);
-        previewPane.classList.toggle('lg:col-span-12', !isOpen);
         toggleBtn?.classList.toggle('active', isOpen);
         if (isOpen) {
           chatInput?.focus();
