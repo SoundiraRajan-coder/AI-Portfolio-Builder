@@ -1,480 +1,1167 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Build your portfolio">
-    <title>AI Portfolio Builder | {{ builder_state.portfolio.name }}</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=2.4.2">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/builder.css') }}?v=2.4.2">
-    <script>
-        (function() {
-            var savedTheme = localStorage.getItem('forge_theme');
-            if (savedTheme === 'light') {
-                document.documentElement.setAttribute('data-theme', 'light');
-            } else {
-                document.documentElement.setAttribute('data-theme', 'dark');
-            }
-        })();
-    </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Build your portfolio">
+  <title>AI Portfolio Builder | {{ builder_state.portfolio.name }}</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#2447C4',
+            'primary-container': '#1A369B',
+            'on-primary': '#FFFFFF',
+            'secondary': '#0F766E',
+            'secondary-soft': '#CCFBF1',
+            'on-secondary-soft': '#115E59',
+            'accent-coral': '#C2410C',
+            'error': '#B91C1C',
+            'surface': '#EAF0F8',
+            'surface-clay': '#FFFFFF',
+            'surface-recessed': '#F3F6FB',
+            'on-surface': '#182235',
+            'on-surface-variant': '#475569',
+            'outline-variant': '#D5DFEE',
+          },
+          fontFamily: {
+            'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'mono': ['"Source Code Pro"', 'monospace'],
+          },
+          fontSize: {
+            'headline-lg': ['38px', { lineHeight: '44px', letterSpacing: '-0.9px', fontWeight: '800' }],
+            'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '800' }],
+            'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.4px', fontWeight: '700' }],
+            'title-md': ['17px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+            'body-lg': ['17px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '400' }],
+            'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+            'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+          },
+          borderRadius: {
+            'clay-xl': '32px',
+            'clay-lg': '24px',
+            'clay-md': '18px',
+            'clay-sm': '14px',
+            'full': '9999px',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden], .is-hidden { display: none !important; }
+    html, body {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+
+    /* Signature Claymorphism Surfaces */
+    .clay-card {
+      background: #FFFFFF;
+      box-shadow:
+        14px 18px 34px rgba(30, 58, 138, 0.10),
+        inset 4px 6px 14px rgba(255, 255, 255, 0.95),
+        inset -6px -8px 16px rgba(148, 163, 184, 0.22);
+    }
+    .clay-card-soft {
+      background: #F4F7FC;
+      box-shadow:
+        8px 10px 20px rgba(30, 58, 138, 0.06),
+        inset 3px 4px 10px rgba(255, 255, 255, 0.95),
+        inset -4px -5px 10px rgba(148, 163, 184, 0.18);
+    }
+    .clay-inset {
+      background: #EAF0F8;
+      box-shadow:
+        inset 4px 5px 10px rgba(148, 163, 184, 0.24),
+        inset -3px -4px 8px rgba(255, 255, 255, 0.85);
+    }
+    .clay-btn-primary {
+      background: #2447C4;
+      color: #FFFFFF;
+      box-shadow:
+        0 10px 20px -4px rgba(36, 71, 196, 0.34),
+        inset 2px 3px 6px rgba(255, 255, 255, 0.36),
+        inset -3px -4px 8px rgba(15, 23, 42, 0.26);
+      transition: transform 140ms ease-out, background-color 140ms ease-out;
+    }
+    .clay-btn-primary:hover {
+      background: #1A369B;
+      transform: translateY(-1px);
+    }
+    .clay-btn-secondary, .btn-secondary {
+      background: #FFFFFF;
+      color: #182235;
+      border: 0;
+      border-radius: 14px;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow:
+        6px 8px 16px rgba(30, 58, 138, 0.08),
+        inset 2px 3px 6px rgba(255, 255, 255, 0.95),
+        inset -3px -4px 8px rgba(148, 163, 184, 0.20);
+      transition: transform 140ms ease-out, background-color 140ms ease-out;
+    }
+    .clay-btn-secondary:hover, .btn-secondary:hover {
+      background: #F8FAFC;
+      transform: translateY(-1px);
+    }
+    .clay-badge-mint {
+      background: #D1FAE5;
+      box-shadow:
+        4px 6px 12px rgba(15, 118, 110, 0.12),
+        inset 2px 3px 6px rgba(255, 255, 255, 0.85),
+        inset -2px -3px 6px rgba(15, 118, 110, 0.15);
+    }
+    .clay-badge-blue {
+      background: #DBEAFE;
+      box-shadow:
+        4px 6px 12px rgba(36, 71, 196, 0.12),
+        inset 2px 3px 6px rgba(255, 255, 255, 0.85),
+        inset -2px -3px 6px rgba(36, 71, 196, 0.15);
+    }
+    .clay-badge-coral {
+      background: #FFEDD5;
+      box-shadow:
+        4px 6px 12px rgba(194, 65, 12, 0.12),
+        inset 2px 3px 6px rgba(255, 255, 255, 0.85),
+        inset -2px -3px 6px rgba(194, 65, 12, 0.15);
+    }
+
+    /* Step Tabs Active State Controlled by builder.js (.is-active) */
+    .wizard-step-tab {
+      background: #FFFFFF;
+      color: #182235;
+      box-shadow:
+        6px 8px 16px rgba(30, 58, 138, 0.08),
+        inset 2px 3px 6px rgba(255, 255, 255, 0.95),
+        inset -3px -4px 8px rgba(148, 163, 184, 0.20);
+      transition: all 140ms ease-out;
+    }
+    .wizard-step-tab .step-num {
+      background: #EAF0F8;
+      color: #475569;
+    }
+    .wizard-step-tab.is-active {
+      background: #2447C4;
+      color: #FFFFFF;
+      box-shadow:
+        0 10px 20px -4px rgba(36, 71, 196, 0.34),
+        inset 2px 3px 6px rgba(255, 255, 255, 0.36),
+        inset -3px -4px 8px rgba(15, 23, 42, 0.26);
+    }
+    .wizard-step-tab.is-active .step-num {
+      background: #FFFFFF;
+      color: #2447C4;
+    }
+
+    /* Save State Badge Variants */
+    .save-state-badge[data-state="saving"] {
+      background: #DBEAFE;
+      color: #1A369B;
+    }
+    .save-state-badge[data-state="error"] {
+      background: #FFEDD5;
+      color: #C2410C;
+    }
+
+    /* Upload Dropzones & Avatars */
+    .avatar-preview-circle {
+      width: 84px;
+      height: 84px;
+      border-radius: 9999px;
+      object-fit: cover;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 8px 20px rgba(36, 71, 196, 0.18);
+    }
+    .avatar-placeholder-circle {
+      width: 84px;
+      height: 84px;
+      border-radius: 9999px;
+      display: grid;
+      place-items: center;
+      font-size: 1.75rem;
+      color: #2447C4;
+      background: #EAF0F8;
+      box-shadow: inset 4px 5px 10px rgba(148, 163, 184, 0.24), inset -3px -4px 8px rgba(255, 255, 255, 0.85);
+    }
+    .upload-dropzone-box.has-error {
+      outline: 2px solid #C2410C;
+    }
+    .btn-upload-action {
+      background: #FFFFFF;
+      color: #182235;
+      border: 0;
+      border-radius: 14px;
+      padding: 9px 16px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      box-shadow: 6px 8px 16px rgba(30, 58, 138, 0.08), inset 2px 3px 6px rgba(255, 255, 255, 0.95);
+    }
+    .btn-upload-action:hover { background: #F8FAFC; }
+    .btn-remove-action {
+      background: #FFEDD5;
+      color: #C2410C;
+      border: 0;
+      border-radius: 14px;
+      padding: 9px 12px;
+      cursor: pointer;
+      box-shadow: 4px 6px 12px rgba(194, 65, 12, 0.12);
+    }
+
+    /* Dynamic Elements Rendered by builder.js */
+    .skills-chips-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 52px;
+      padding: 12px;
+      border-radius: 18px;
+      background: #EAF0F8;
+      box-shadow: inset 4px 5px 10px rgba(148, 163, 184, 0.24), inset -3px -4px 8px rgba(255, 255, 255, 0.85);
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 14px;
+      background: #F4F7FC;
+      color: #182235;
+      font-family: 'Source Code Pro', monospace;
+      font-size: 0.8rem;
+      font-weight: 600;
+      box-shadow: 4px 6px 12px rgba(30, 58, 138, 0.07), inset 2px 3px 6px rgba(255, 255, 255, 0.95);
+    }
+    .tag-remove {
+      background: transparent;
+      border: 0;
+      color: #475569;
+      cursor: pointer;
+      font-size: 0.95rem;
+      line-height: 1;
+    }
+    .tag-remove:hover { color: #B91C1C; }
+
+    .repeatable-card {
+      padding: 20px;
+      margin-bottom: 16px;
+      border-radius: 24px;
+      background: #F4F7FC;
+      box-shadow:
+        8px 10px 20px rgba(30, 58, 138, 0.07),
+        inset 3px 4px 10px rgba(255, 255, 255, 0.95),
+        inset -4px -5px 10px rgba(148, 163, 184, 0.18);
+    }
+    .repeatable-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #D5DFEE;
+    }
+    .repeatable-card-title-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #2447C4;
+      min-width: 0;
+    }
+    .repeatable-card-title-box h3 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #182235;
+      word-break: break-word;
+    }
+    .repeatable-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn-mini {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+    }
+    .repeatable-card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 768px) {
+      .repeatable-card-grid {
+        grid-template-columns: 1fr;
+      }
+      .repeatable-card {
+        padding: 16px 14px;
+      }
+    }
+    .form-group-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-group-field label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #182235;
+    }
+    .field-col-span-2 {
+      grid-column: 1 / -1;
+    }
+    .form-input-control {
+      width: 100%;
+      box-sizing: border-box;
+      border: 0;
+      border-radius: 16px;
+      padding: 11px 14px;
+      font-size: 0.92rem;
+      color: #182235;
+      background: #EAF0F8;
+      box-shadow: inset 4px 5px 10px rgba(148, 163, 184, 0.24), inset -3px -4px 8px rgba(255, 255, 255, 0.85);
+      outline: none;
+    }
+    .form-input-control:focus {
+      box-shadow: 0 0 0 2px #2447C4, inset 4px 5px 10px rgba(148, 163, 184, 0.24);
+    }
+    .checkbox-row { margin: 4px 0 6px; }
+    .custom-checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: #182235;
+      cursor: pointer;
+    }
+    .field-error-text {
+      color: #B91C1C;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    /* Claymorphism AI Generation Modal */
+    .ai-gen-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .ai-gen-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(24, 34, 53, 0.52);
+      backdrop-filter: blur(10px);
+    }
+    .ai-gen-card {
+      position: relative;
+      max-width: 520px;
+      width: 100%;
+      background: #FFFFFF;
+      border-radius: 32px;
+      padding: 32px 24px 28px;
+      box-shadow: 18px 24px 48px rgba(30, 58, 138, 0.22), inset 4px 6px 14px rgba(255, 255, 255, 0.95);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .ai-gen-orb-wrap {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ai-gen-ring-spinner {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3px solid #D5DFEE;
+      border-top-color: #2447C4;
+      animation: orbSpin 1.2s linear infinite;
+    }
+    @keyframes orbSpin { to { transform: rotate(360deg); } }
+    .ai-gen-core-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #DBEAFE;
+      color: #2447C4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+    }
+    .ai-gen-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: #D1FAE5;
+      color: #115E59;
+      font-family: 'Source Code Pro', monospace;
+      font-size: 0.74rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .ai-gen-badge .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #0F766E;
+    }
+    .ai-gen-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #182235;
+      margin-bottom: 8px;
+    }
+    .ai-gen-status-text {
+      font-size: 0.92rem;
+      color: #475569;
+      margin-bottom: 18px;
+    }
+    .ai-gen-progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #EAF0F8;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .ai-gen-progress-bar {
+      height: 100%;
+      width: 25%;
+      background: #2447C4;
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+    .ai-gen-stages {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      width: 100%;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 480px) {
+      .ai-gen-stages { grid-template-columns: repeat(2, 1fr); }
+    }
+    .ai-stage-item {
+      padding: 8px 6px;
+      border-radius: 12px;
+      background: #F4F7FC;
+      color: #475569;
+      font-size: 0.72rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .ai-stage-item.is-active {
+      background: #DBEAFE;
+      color: #2447C4;
+    }
+    .ai-gen-tip {
+      font-size: 0.76rem;
+      color: #475569;
+      margin: 0;
+    }
+
+    /* Validation Toast */
+    .validation-toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 100005;
+      width: 400px;
+      max-width: calc(100vw - 32px);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      background: #FFFFFF;
+      border-radius: 18px;
+      border: 1px solid #D5DFEE;
+      box-shadow: 14px 18px 34px rgba(30, 58, 138, 0.16);
+      color: #182235;
+    }
+    .validation-toast-icon { font-size: 1.2rem; color: #C2410C; margin-top: 2px; }
+    .validation-toast.toast-success .validation-toast-icon { color: #0F766E; }
+    .validation-toast-title { font-size: 0.92rem; font-weight: 700; color: #182235; }
+    .validation-toast-message { font-size: 0.82rem; color: #475569; }
+    .validation-toast-close {
+      margin-left: auto;
+      background: transparent;
+      border: 0;
+      color: #475569;
+      cursor: pointer;
+    }
+
+    /* Dark Mode Toggle Support */
+    html[data-theme="dark"] body {
+      background-color: #0B1120 !important;
+      color: #F1F5F9 !important;
+    }
+    html[data-theme="dark"] .clay-card,
+    html[data-theme="dark"] .ai-gen-card,
+    html[data-theme="dark"] .validation-toast {
+      background: #151F34 !important;
+      color: #F8FAFC !important;
+      box-shadow: 12px 16px 32px rgba(2, 6, 23, 0.55), inset 2px 3px 8px rgba(255, 255, 255, 0.06) !important;
+    }
+    html[data-theme="dark"] .clay-card-soft,
+    html[data-theme="dark"] .repeatable-card,
+    html[data-theme="dark"] .tag,
+    html[data-theme="dark"] .ai-stage-item {
+      background: #1E293B !important;
+      color: #F8FAFC !important;
+    }
+    html[data-theme="dark"] .clay-inset,
+    html[data-theme="dark"] .form-input-control,
+    html[data-theme="dark"] .skills-chips-list,
+    html[data-theme="dark"] .avatar-placeholder-circle {
+      background: #0F172A !important;
+      color: #F8FAFC !important;
+      box-shadow: inset 4px 5px 10px rgba(2, 6, 23, 0.65) !important;
+    }
+    html[data-theme="dark"] .clay-btn-secondary,
+    html[data-theme="dark"] .btn-secondary,
+    html[data-theme="dark"] .btn-upload-action,
+    html[data-theme="dark"] .wizard-step-tab:not(.is-active) {
+      background: #1E293B !important;
+      color: #E2E8F0 !important;
+    }
+    html[data-theme="dark"] .text-on-surface,
+    html[data-theme="dark"] .form-group-field label,
+    html[data-theme="dark"] .repeatable-card-title-box h3,
+    html[data-theme="dark"] .custom-checkbox-label,
+    html[data-theme="dark"] .ai-gen-title,
+    html[data-theme="dark"] .validation-toast-title { color: #F8FAFC !important; }
+    html[data-theme="dark"] .text-on-surface-variant,
+    html[data-theme="dark"] .ai-gen-status-text,
+    html[data-theme="dark"] .validation-toast-message { color: #94A3B8 !important; }
+
+    /* Moving Clay Background Objects */
+    .clay-orb-blue {
+      background: radial-gradient(circle at 32% 28%, #FFFFFF 0%, #BFDBFE 45%, #93C5FD 100%);
+      box-shadow: 18px 24px 40px rgba(36, 71, 196, 0.12), inset -10px -12px 24px rgba(36, 71, 196, 0.16);
+    }
+    .clay-orb-mint {
+      background: radial-gradient(circle at 30% 28%, #FFFFFF 0%, #A7F3D0 48%, #6EE7B7 100%);
+      box-shadow: 16px 20px 36px rgba(15, 118, 110, 0.10), inset -8px -10px 20px rgba(15, 118, 110, 0.16);
+    }
+    @keyframes clay-float-a {
+      0%, 100% { transform: translate3d(0px, 0px, 0px); }
+      50% { transform: translate3d(20px, -18px, 0px); }
+    }
+    @keyframes clay-float-b {
+      0%, 100% { transform: translate3d(0px, 0px, 0px); }
+      50% { transform: translate3d(-22px, 16px, 0px); }
+    }
+    .anim-clay-a { animation: clay-float-a 16s ease-in-out infinite; }
+    .anim-clay-b { animation: clay-float-b 20s ease-in-out infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .anim-clay-a, .anim-clay-b { animation: none !important; }
+    }
+  </style>
+  <script>
+    (function() {
+      var saved = localStorage.getItem("clay_theme");
+      if (saved === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
 </head>
-<body>
-    <main class="page-shell builder-shell">
-        <nav class="builder-topbar" aria-label="Builder navigation">
-            <a class="brand" href="{{ url_for('main.dashboard') }}">
-                <span class="brand-mark" aria-hidden="true">AI</span>
-                <span class="brand-title-full">AI Portfolio Builder</span>
-                <span class="brand-title-mobile">AI Builder</span>
-            </a>
-            <div class="topbar-actions">
-                <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Toggle theme" title="Switch theme">
-                    <i class="fa-solid fa-moon"></i>
-                </button>
-                <span class="save-state-badge" id="save-state" data-state="idle">
-                    <span class="badge-text-full">Draft Saved</span>
-                    <span class="badge-text-mobile">Saved</span>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="relative min-h-screen overflow-hidden flex flex-col">
+
+    <!-- Subtle Floating Clay Orbs in Background -->
+    <div class="absolute inset-0 pointer-events-none select-none z-0" aria-hidden="true">
+      <div class="anim-clay-a clay-orb-blue w-44 h-44 rounded-full absolute top-20 -left-10 opacity-70"></div>
+      <div class="anim-clay-b clay-orb-mint w-36 h-36 rounded-full absolute top-44 right-8 opacity-65"></div>
+    </div>
+
+    <!-- Top Navigation -->
+    <header class="relative z-10 pt-4 sm:pt-6 px-4 sm:px-6 lg:px-10">
+      <nav class="max-w-6xl mx-auto clay-card rounded-clay-lg px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between gap-2 sm:gap-4" aria-label="Builder navigation">
+        <a href="{{ url_for('main.dashboard') }}" class="inline-flex items-center gap-2.5 sm:gap-3 text-on-surface hover:text-primary transition-colors min-w-0">
+          <span class="w-9 h-9 shrink-0 clay-btn-primary rounded-clay-sm flex items-center justify-center font-mono text-mono-sm text-on-primary" aria-hidden="true">AI</span>
+          <span class="font-body text-[15px] sm:text-title-md text-on-surface truncate">
+            <span class="sm:hidden">AI Builder</span>
+            <span class="hidden sm:inline">AI Portfolio Builder</span>
+          </span>
+        </a>
+
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <button type="button" id="theme-toggle-btn" class="clay-btn-secondary w-9 h-9 sm:w-10 sm:h-10 rounded-clay-sm flex items-center justify-center text-on-surface-variant hover:text-on-surface" aria-label="Toggle theme" title="Switch theme">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">dark_mode</span>
+          </button>
+
+          <span id="save-state" data-state="idle" class="save-state-badge clay-badge-mint inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full font-mono text-[11px] sm:text-mono-sm text-on-secondary-soft">
+            <span class="sm:hidden">Saved</span>
+            <span class="hidden sm:inline">Draft Saved</span>
+          </span>
+
+          <a href="{{ url_for('main.dashboard') }}" class="clay-btn-secondary inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 rounded-clay-sm text-on-surface font-body text-label-lg" title="Exit to Dashboard">
+            <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_back</span>
+            <span class="sm:hidden">Exit</span>
+            <span class="hidden sm:inline">Exit to Dashboard</span>
+          </a>
+        </div>
+      </nav>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="relative z-10 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-10 pt-4 space-y-2" role="alert" aria-live="assertive">
+          {% for category, message in messages %}
+            <div class="clay-card rounded-clay-md px-4 py-3 flex items-center justify-between gap-3 border border-outline-variant" data-flash-toast>
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="{% if category == 'error' %}clay-badge-coral text-accent-coral{% elif category == 'success' %}clay-badge-mint text-secondary{% else %}clay-badge-blue text-primary{% endif %} w-8 h-8 shrink-0 rounded-clay-sm flex items-center justify-center">
+                  <span class="material-symbols-outlined text-base" aria-hidden="true">
+                    {% if category == 'error' %}error{% elif category == 'success' %}check_circle{% else %}info{% endif %}
+                  </span>
                 </span>
-                <a class="btn-secondary btn-exit-dashboard" href="{{ url_for('main.dashboard') }}" title="Exit to Dashboard">
-                    <i class="fa-solid fa-arrow-left"></i>
-                    <span class="exit-label-full">Exit to Dashboard</span>
-                    <span class="exit-label-mobile">Exit</span>
-                </a>
+                <span class="font-body text-body-sm text-on-surface">{{ message }}</span>
+              </div>
+              <button type="button" onclick="this.parentElement.remove()" class="text-on-surface-variant hover:text-on-surface p-1 rounded-clay-sm shrink-0" aria-label="Dismiss alert">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
+              </button>
             </div>
-        </nav>
-
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                <div class="flash-stack" role="alert" aria-live="assertive">
-                    {% for category, message in messages %}
-                        <div class="flash-message {{ category }}" data-flash-toast>
-                            <div class="flash-icon">
-                                {% if category == 'success' %}
-                                    <i class="fa-solid fa-circle-check"></i>
-                                {% elif category == 'error' %}
-                                    <i class="fa-solid fa-triangle-exclamation"></i>
-                                {% else %}
-                                    <i class="fa-solid fa-circle-info"></i>
-                                {% endif %}
-                            </div>
-                            <div class="flash-text">{{ message }}</div>
-                            <button type="button" class="flash-close" onclick="this.parentElement.remove()" aria-label="Dismiss alert">
-                                <i class="fa-solid fa-xmark"></i>
-                            </button>
-                        </div>
-                    {% endfor %}
-                </div>
-            {% endif %}
-        {% endwith %}
-
-        <header class="builder-header-wrap">
-            <span class="eyebrow"><i class="fa-solid fa-wand-magic-sparkles"></i> Guided 3-Step Wizard</span>
-            <h1>Craft Your <span class="gradient-text">Portfolio Identity</span></h1>
-            <p>Provide your information below. When ready, Gemini will architect your custom portfolio code.</p>
-        </header>
-
-        <!-- Wizard Steps Nav -->
-        <div class="wizard-steps-nav" role="tablist" aria-label="Builder steps">
-            <button type="button" class="wizard-step-tab is-active" data-step-button="profile" onclick="if(window.showStep) showStep('profile')">
-                <span class="step-num">1</span>
-                <span class="step-label-full">Profile &amp; Identity</span>
-                <span class="step-label-mobile">Profile</span>
-            </button>
-            <button type="button" class="wizard-step-tab" data-step-button="professional" onclick="if(window.showStep) showStep('professional')">
-                <span class="step-num">2</span>
-                <span class="step-label-full">Technical Arsenal</span>
-                <span class="step-label-mobile">Arsenal</span>
-            </button>
-            <button type="button" class="wizard-step-tab" data-step-button="portfolio" onclick="if(window.showStep) showStep('portfolio')">
-                <span class="step-num">3</span>
-                <span class="step-label-full">AI Directives</span>
-                <span class="step-label-mobile">Directives</span>
-            </button>
+          {% endfor %}
         </div>
+      {% endif %}
+    {% endwith %}
 
-        <form id="builder-form" novalidate>
-            <!-- STEP 1: PROFILE & IDENTITY -->
-            <div class="builder-step-panel" data-step-panel="profile">
-                <div class="glass-card builder-panel-card">
-                    <div class="panel-title-row">
-                        <h2>01. Personal Identity &amp; Assets</h2>
-                        <span class="eyebrow" style="margin-bottom:0;"><i class="fa-solid fa-user-tag"></i> Step 1 of 3</span>
-                    </div>
+    <!-- Main Builder Content -->
+    <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 flex flex-col gap-6 sm:gap-7">
 
-                    <div class="form-2col-layout">
-                        <!-- Left Column: Media Uploads -->
-                        <div class="upload-column">
-                            <!-- Compulsory Photo -->
-                            <div class="upload-dropzone-box" id="photo-upload-card">
-                                {% if builder_state.wizard.profile.photo_url %}
-                                <img id="photo-preview-img" src="{{ builder_state.wizard.profile.photo_url }}" alt="Profile preview" class="avatar-preview-circle">
-                                <div id="photo-preview-placeholder" class="avatar-placeholder-circle is-hidden"><i class="fa-solid fa-camera"></i></div>
-                                {% else %}
-                                <img id="photo-preview-img" src="" alt="Profile preview" class="avatar-preview-circle is-hidden">
-                                <div id="photo-preview-placeholder" class="avatar-placeholder-circle"><i class="fa-solid fa-camera"></i></div>
-                                {% endif %}
-                                <div class="upload-info-text">
-                                    <h4 id="photo-status-title">{% if builder_state.wizard.profile.photo_url %}Photo Attached{% else %}Profile Photo *{% endif %}</h4>
-                                    <p id="photo-help-text">JPG, PNG or WEBP (Max 5MB)</p>
-                                </div>
-                                <div class="upload-btn-row">
-                                    <input type="file" id="wizard-photo-file" accept=".jpg,.jpeg,.png,.webp" class="is-hidden" style="display:none;">
-                                    <input type="hidden" id="wizard-photo" value="{{ builder_state.wizard.profile.photo_url }}">
-                                    <button type="button" class="btn-upload-action" id="btn-trigger-photo-upload">
-                                        <i class="fa-solid fa-arrow-up-from-bracket"></i>
-                                        <span id="photo-btn-label">{% if builder_state.wizard.profile.photo_url %}Change Photo{% else %}Upload Photo{% endif %}</span>
-                                    </button>
-                                    <button type="button" class="btn-remove-action {% if not builder_state.wizard.profile.photo_url %}is-hidden{% endif %}" id="btn-remove-photo" {% if not builder_state.wizard.profile.photo_url %}style="display:none;"{% endif %}>
-                                        <i class="fa-solid fa-trash-can"></i>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Optional Resume -->
-                            <div class="upload-dropzone-box" id="resume-upload-card">
-                                <div class="avatar-placeholder-circle" style="color: var(--accent-emerald); background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.25);">
-                                    <i class="fa-solid fa-file-lines"></i>
-                                </div>
-                                <div class="upload-info-text">
-                                    <h4 id="resume-status-title">{% if builder_state.wizard.profile.resume_url %}CV Attached{% else %}Resume / CV (Optional){% endif %}</h4>
-                                    <p id="resume-help-text">PDF or DOCX (Max 10MB)</p>
-                                </div>
-                                <div class="upload-btn-row">
-                                    <input type="file" id="wizard-resume-file" accept=".pdf,.doc,.docx" class="is-hidden" style="display:none;">
-                                    <input type="hidden" id="wizard-resume" value="{{ builder_state.wizard.profile.resume_url }}">
-                                    <button type="button" class="btn-upload-action" id="btn-trigger-resume-upload">
-                                        <i class="fa-solid fa-paperclip"></i>
-                                        <span id="resume-btn-label">{% if builder_state.wizard.profile.resume_url %}Change CV{% else %}Upload CV{% endif %}</span>
-                                    </button>
-                                    <button type="button" class="btn-remove-action {% if not builder_state.wizard.profile.resume_url %}is-hidden{% endif %}" id="btn-remove-resume" {% if not builder_state.wizard.profile.resume_url %}style="display:none;"{% endif %}>
-                                        <i class="fa-solid fa-trash-can"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Right Column: Form Inputs -->
-                        <div class="form-grid-fields">
-                            <div class="form-group-field">
-                                <label for="portfolio-name">Portfolio Draft Name <span class="required">*</span></label>
-                                <input class="form-input-control" id="portfolio-name" name="portfolio_name" required maxlength="150" value="{{ builder_state.portfolio.name }}">
-                            </div>
-
-                            <div class="form-group-field">
-                                <label for="portfolio-status">Status</label>
-                                <select class="form-input-control" id="portfolio-status" name="status">
-                                    <option value="draft" {% if builder_state.portfolio.status == 'draft' %}selected{% endif %}>Draft</option>
-                                    <option value="published" {% if builder_state.portfolio.status == 'published' %}selected{% endif %}>Published</option>
-                                    <option value="archived" {% if builder_state.portfolio.status == 'archived' %}selected{% endif %}>Archived</option>
-                                </select>
-                            </div>
-
-                            <div class="form-group-field">
-                                <label for="wizard-name">Full Name <span class="required">*</span></label>
-                                <input class="form-input-control" id="wizard-name" maxlength="150" value="{{ builder_state.wizard.profile.name }}" placeholder="e.g. Soundira Rajan">
-                            </div>
-
-                            <div class="form-group-field">
-                                <label for="wizard-title">Professional Title <span class="required">*</span></label>
-                                <input class="form-input-control" id="wizard-title" maxlength="180" value="{{ builder_state.wizard.profile.professional_title }}" placeholder="e.g. Full Stack Developer">
-                            </div>
-
-                            <div class="form-group-field field-col-span-2">
-                                <label for="wizard-introduction">Professional Bio / Introduction</label>
-                                <textarea class="form-input-control" id="wizard-introduction" rows="3" maxlength="2000" placeholder="Brief summary of your technical background, passions, and core focus...">{{ builder_state.wizard.profile.introduction }}</textarea>
-                            </div>
-
-                            <div class="form-group-field">
-                                <label for="wizard-email">Contact Email</label>
-                                <input class="form-input-control" id="wizard-email" type="email" maxlength="320" value="{{ builder_state.wizard.profile.email }}">
-                            </div>
-
-                            <div class="form-group-field">
-                                <label for="wizard-phone">Phone Number</label>
-                                <input class="form-input-control" id="wizard-phone" maxlength="40" value="{{ builder_state.wizard.profile.phone }}">
-                            </div>
-
-                            <div class="form-group-field">
-                                <label for="wizard-location">Location</label>
-                                <input class="form-input-control" id="wizard-location" maxlength="150" value="{{ builder_state.wizard.profile.location }}" placeholder="e.g. San Francisco, CA">
-                            </div>
-
-                            <div class="form-group-field">
-                                <label for="wizard-website">Personal Website / Domain</label>
-                                <input class="form-input-control" id="wizard-website" type="url" maxlength="500" value="{{ builder_state.wizard.profile.website_url }}">
-                            </div>
-
-                            <div class="form-group-field">
-                                <label for="wizard-github"><i class="fa-brands fa-github"></i> GitHub Profile URL</label>
-                                <input class="form-input-control" id="wizard-github" type="url" maxlength="500" value="{{ builder_state.wizard.profile.github_url }}" placeholder="https://github.com/username">
-                            </div>
-
-                            <div class="form-group-field">
-                                <label for="wizard-linkedin"><i class="fa-brands fa-linkedin"></i> LinkedIn Profile URL</label>
-                                <input class="form-input-control" id="wizard-linkedin" type="url" maxlength="500" value="{{ builder_state.wizard.profile.linkedin_url }}" placeholder="https://linkedin.com/in/username">
-                            </div>
-
-                            <div class="form-group-field field-col-span-2">
-                                <label for="wizard-other-links">Other Social Links (One per line: Label|URL)</label>
-                                <textarea class="form-input-control" id="wizard-other-links" rows="2" maxlength="1000" placeholder="Twitter|https://twitter.com/username&#10;Dribbble|https://dribbble.com/username">{% for link in builder_state.wizard.profile.other_links %}{{ link.label }}|{{ link.url }}{% if not loop.last %}
-{% endif %}{% endfor %}</textarea>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="step-actions-footer">
-                        <div></div>
-                        <button type="button" class="btn-primary" data-next-step="professional" onclick="if(window.showStep) showStep('professional')">
-                            <span>Next: Technical Arsenal</span>
-                            <i class="fa-solid fa-arrow-right"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- STEP 2: TECHNICAL ARSENAL -->
-            <div class="builder-step-panel is-hidden" data-step-panel="professional">
-                <div class="glass-card builder-panel-card">
-                    <div class="panel-title-row">
-                        <h2>02. Technical Arsenal &amp; Experience</h2>
-                        <span class="eyebrow" style="margin-bottom:0;"><i class="fa-solid fa-code"></i> Step 2 of 3</span>
-                    </div>
-
-                    <!-- Skills Cloud -->
-                    <div class="form-group-field" style="margin-bottom: 30px;">
-                        <label for="wizard-skill-input">Technical Skills &amp; Stack <span class="required">*</span></label>
-                        <div class="skills-input-row">
-                            <input class="form-input-control" id="wizard-skill-input" type="text" maxlength="100" placeholder="Type a skill (e.g. Python, React, TypeScript, Docker) and press Enter" autocomplete="off">
-                            <button type="button" class="btn-secondary" id="wizard-add-skill">
-                                <i class="fa-solid fa-plus"></i> Add Skill
-                            </button>
-                        </div>
-                        <div class="skills-chips-list" id="wizard-skills-list"></div>
-                    </div>
-
-                    <!-- Work Experience -->
-                    <div class="form-group-field" style="margin-bottom: 30px;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                            <label style="font-size:1.1rem; color:#fff;"><i class="fa-solid fa-briefcase"></i> Work Experience</label>
-                            <button type="button" class="btn-secondary" id="wizard-add-experience" style="font-size:0.78rem;">
-                                <i class="fa-solid fa-plus"></i> Add Position
-                            </button>
-                        </div>
-                        <div id="wizard-experience-list"></div>
-                    </div>
-
-                    <!-- Education -->
-                    <div class="form-group-field" style="margin-bottom: 30px;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                            <label style="font-size:1.1rem; color:#fff;"><i class="fa-solid fa-graduation-cap"></i> Education</label>
-                            <button type="button" class="btn-secondary" id="wizard-add-education" style="font-size:0.78rem;">
-                                <i class="fa-solid fa-plus"></i> Add Degree
-                            </button>
-                        </div>
-                        <div id="wizard-education-list"></div>
-                    </div>
-
-                    <!-- Certifications & Achievements -->
-                    <div class="form-grid-fields">
-                        <div class="form-group-field">
-                            <label for="wizard-certifications">Certifications (One per line)</label>
-                            <textarea class="form-input-control" id="wizard-certifications" rows="3">{% for cert in builder_state.wizard.professional.certifications %}{{ cert.name }}{% if not loop.last %}
-{% endif %}{% endfor %}</textarea>
-                        </div>
-
-                        <div class="form-group-field">
-                            <label for="wizard-achievements">Key Achievements / Awards (One per line)</label>
-                            <textarea class="form-input-control" id="wizard-achievements" rows="3">{% for a in builder_state.wizard.professional.achievements %}{{ a.title }}{% if not loop.last %}
-{% endif %}{% endfor %}</textarea>
-                        </div>
-                    </div>
-
-                    <div class="step-actions-footer">
-                        <button type="button" class="btn-secondary" data-prev-step="profile" onclick="if(window.showStep) showStep('profile')">
-                            <i class="fa-solid fa-arrow-left"></i>
-                            <span>Back: Profile</span>
-                        </button>
-                        <button type="button" class="btn-primary" data-next-step="portfolio" onclick="if(window.showStep) showStep('portfolio')">
-                            <span>Next: AI Directives</span>
-                            <i class="fa-solid fa-arrow-right"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- STEP 3: PORTFOLIO & AI DIRECTIVES -->
-            <div class="builder-step-panel is-hidden" data-step-panel="portfolio">
-                <div class="glass-card builder-panel-card">
-                    <div class="panel-title-row">
-                        <h2>03. AI Directives &amp; Design Directives</h2>
-                        <span class="eyebrow" style="margin-bottom:0;"><i class="fa-solid fa-wand-magic-sparkles"></i> Step 3 of 3</span>
-                    </div>
-
-                    <!-- Projects -->
-                    <div class="form-group-field" style="margin-bottom: 30px;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                            <label style="font-size:1.1rem; color:#fff;"><i class="fa-solid fa-laptop-code"></i> Featured Projects</label>
-                            <button type="button" class="btn-secondary" id="wizard-add-project" style="font-size:0.78rem;">
-                                <i class="fa-solid fa-plus"></i> Add Project
-                            </button>
-                        </div>
-                        <div id="wizard-projects-list"></div>
-                    </div>
-
-                    <!-- Design Preferences Grid -->
-                    <div class="form-grid-fields" style="margin-bottom: 24px;">
-                        <div class="form-group-field">
-                            <label for="wizard-theme"><i class="fa-solid fa-palette"></i> Color Theme</label>
-                            <select class="form-input-control" id="wizard-theme">
-                                <option value="auto" {% if not builder_state.wizard.portfolio.design_preferences.theme or builder_state.wizard.portfolio.design_preferences.theme in ['auto', 'none', ''] %}selected{% endif %}>No Preference (AI Decides)</option>
-                                <option value="dark" {% if builder_state.wizard.portfolio.design_preferences.theme == 'dark' %}selected{% endif %}>Obsidian Dark (Recommended)</option>
-                                <option value="light" {% if builder_state.wizard.portfolio.design_preferences.theme == 'light' %}selected{% endif %}>Clean Minimalist Light</option>
-                                <option value="milk_green" {% if builder_state.wizard.portfolio.design_preferences.theme == 'milk_green' %}selected{% endif %}>Milk Green / Sage &amp; Mint</option>
-                                <option value="emerald" {% if builder_state.wizard.portfolio.design_preferences.theme == 'emerald' %}selected{% endif %}>Emerald Glow</option>
-                                <option value="indigo" {% if builder_state.wizard.portfolio.design_preferences.theme == 'indigo' %}selected{% endif %}>Midnight Indigo &amp; Slate</option>
-                                <option value="cyan" {% if builder_state.wizard.portfolio.design_preferences.theme == 'cyan' %}selected{% endif %}>Cyber Cyan &amp; Neon</option>
-                                <option value="crimson" {% if builder_state.wizard.portfolio.design_preferences.theme == 'crimson' %}selected{% endif %}>Crimson &amp; Velvet Red</option>
-                                <option value="violet" {% if builder_state.wizard.portfolio.design_preferences.theme == 'violet' %}selected{% endif %}>Purple Galaxy &amp; Violet</option>
-                                <option value="amber" {% if builder_state.wizard.portfolio.design_preferences.theme == 'amber' %}selected{% endif %}>Sunset Amber &amp; Warm Gold</option>
-                                <option value="monochrome" {% if builder_state.wizard.portfolio.design_preferences.theme == 'monochrome' %}selected{% endif %}>Monochrome High-Contrast</option>
-                                <option value="nordic" {% if builder_state.wizard.portfolio.design_preferences.theme == 'nordic' %}selected{% endif %}>Nordic Frosted Glass</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group-field">
-                            <label for="wizard-style"><i class="fa-solid fa-shapes"></i> Portfolio Style</label>
-                            <select class="form-input-control" id="wizard-style">
-                                <option value="auto" {% if not builder_state.wizard.portfolio.design_preferences.style or builder_state.wizard.portfolio.design_preferences.style in ['auto', 'none', ''] %}selected{% endif %}>No Preference (AI Decides)</option>
-                                <option value="modern" {% if builder_state.wizard.portfolio.design_preferences.style == 'modern' %}selected{% endif %}>Modern Bento Grid (Recommended)</option>
-                                <option value="minimal" {% if builder_state.wizard.portfolio.design_preferences.style == 'minimal' %}selected{% endif %}>Minimalist Clean</option>
-                                <option value="glassmorphism" {% if builder_state.wizard.portfolio.design_preferences.style == 'glassmorphism' %}selected{% endif %}>Glassmorphism &amp; Frosted Glass</option>
-                                <option value="terminal" {% if builder_state.wizard.portfolio.design_preferences.style == 'terminal' %}selected{% endif %}>Developer Terminal</option>
-                                <option value="creative" {% if builder_state.wizard.portfolio.design_preferences.style == 'creative' %}selected{% endif %}>Creative Showcase &amp; Magazine</option>
-                                <option value="professional" {% if builder_state.wizard.portfolio.design_preferences.style == 'professional' %}selected{% endif %}>Executive &amp; Corporate Tech</option>
-                                <option value="futuristic" {% if builder_state.wizard.portfolio.design_preferences.style == 'futuristic' %}selected{% endif %}>Cyberpunk &amp; Futuristic HUD</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group-field field-col-span-2">
-                            <label for="wizard-animation"><i class="fa-solid fa-wand-magic-sparkles"></i> Animation</label>
-                            <select class="form-input-control" id="wizard-animation">
-                                <option value="auto" {% if not builder_state.wizard.portfolio.design_preferences.animation or builder_state.wizard.portfolio.design_preferences.animation in ['auto', 'none', ''] %}selected{% endif %}>No Preference (AI Decides)</option>
-                                <option value="smooth" {% if builder_state.wizard.portfolio.design_preferences.animation in ['smooth', 'subtle'] %}selected{% endif %}>Silky Smooth &amp; Floating (Recommended)</option>
-                                <option value="moderate" {% if builder_state.wizard.portfolio.design_preferences.animation == 'moderate' %}selected{% endif %}>Subtle &amp; Moderate Scroll Reveals</option>
-                                <option value="dynamic" {% if builder_state.wizard.portfolio.design_preferences.animation in ['dynamic', 'rich'] %}selected{% endif %}>Luminous Glowing &amp; Dynamic</option>
-                                <option value="interactive" {% if builder_state.wizard.portfolio.design_preferences.animation == 'interactive' %}selected{% endif %}>Interactive Micro-Interactions &amp; Hover Lift</option>
-                                <option value="none" {% if builder_state.wizard.portfolio.design_preferences.animation == 'none' %}selected{% endif %}>Static &amp; Minimal (Reduced Motion)</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group-field field-col-span-2">
-                            <label for="wizard-design-prompt"><i class="fa-solid fa-pen-nib"></i> Custom AI Design Directives (Optional)</label>
-                            <textarea class="form-input-control" id="wizard-design-prompt" rows="3" placeholder="e.g. Make project cards high-contrast bento cards with glowing borders and prominent GitHub repo links...">{{ builder_state.wizard.portfolio.design_prompt }}</textarea>
-                        </div>
-                    </div>
-
-                    <!-- Hidden supporting fields to prevent script error -->
-                    <div style="display:none;">
-                        <textarea id="wizard-services">{% for s in builder_state.wizard.portfolio.services %}{{ s.name if s is mapping else s }}{% if not loop.last %}
-{% endif %}{% endfor %}</textarea>
-                        <textarea id="wizard-languages">{% for l in builder_state.wizard.portfolio.languages %}{{ l.language if l is mapping else l }}{% if not loop.last %}
-{% endif %}{% endfor %}</textarea>
-                        <textarea id="wizard-overview">{{ builder_state.wizard.portfolio.overview }}</textarea>
-                        <div id="wizard-custom-sections-list"></div>
-                        <button type="button" id="wizard-add-custom-section"></button>
-                        <div id="builder-error"></div>
-                    </div>
-
-                    <div class="step-actions-footer">
-                        <button type="button" class="btn-secondary" data-prev-step="professional" onclick="if(window.showStep) showStep('professional')">
-                            <i class="fa-solid fa-arrow-left"></i>
-                            <span>Back: Arsenal</span>
-                        </button>
-                        <button type="button" class="btn-primary" id="generate-portfolio" style="padding: 14px 28px; font-size: 1rem;">
-                            <i class="fa-solid fa-wand-magic-sparkles"></i>
-                            <span>Generate Portfolio</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </form>
-
-        <!-- Glassmorphic AI Generation Loading Modal -->
-        <div id="ai-generation-modal" class="ai-gen-modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="ai-gen-title">
-            <div class="ai-gen-backdrop"></div>
-            <div class="ai-gen-card">
-                <!-- Glowing Holographic AI Core Orb -->
-                <div class="ai-gen-orb-wrap">
-                    <div class="ai-gen-ring-glow"></div>
-                    <div class="ai-gen-ring-spinner"></div>
-                    <div class="ai-gen-core-icon">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    </div>
-                </div>
-
-                <div class="ai-gen-badge">
-                    <span class="pulse-dot"></span>
-                    <span>Gemini AI Engine Active</span>
-                </div>
-
-                <h3 id="ai-gen-title" class="ai-gen-title">Architecting Your <span class="gradient-text">Portfolio</span></h3>
-                
-                <p id="ai-gen-status-text" class="ai-gen-status-text">Analyzing your experience & skills with Gemini...</p>
-
-                <!-- Dynamic Progress Bar -->
-                <div class="ai-gen-progress-track">
-                    <div id="ai-gen-progress-bar" class="ai-gen-progress-bar"></div>
-                </div>
-
-                <!-- 4 Step Progress Pills -->
-                <div class="ai-gen-stages">
-                    <span id="ai-stage-1" class="ai-stage-item is-active"><i class="fa-solid fa-circle-check"></i> Parse Data</span>
-                    <span id="ai-stage-2" class="ai-stage-item"><i class="fa-solid fa-layer-group"></i> Layout & Bento</span>
-                    <span id="ai-stage-3" class="ai-stage-item"><i class="fa-solid fa-code"></i> Glassmorphism</span>
-                    <span id="ai-stage-4" class="ai-stage-item"><i class="fa-solid fa-rocket"></i> Launch Preview</span>
-                </div>
-
-                <p class="ai-gen-tip"><i class="fa-solid fa-shield-halved"></i> 100% Data Preservation &bull; Zero Truncation &bull; Tailored Dark Theme</p>
-            </div>
+      <!-- Header -->
+      <header class="flex flex-col gap-3 max-w-2xl">
+        <div class="inline-flex">
+          <span class="clay-badge-blue inline-flex items-center gap-2 px-4 py-1.5 rounded-full font-mono text-mono-sm text-primary uppercase">
+            <span class="material-symbols-outlined text-sm" aria-hidden="true">auto_awesome</span>
+            <span>Guided 3-Step Wizard</span>
+          </span>
         </div>
+        <h1 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface text-balance">
+          Craft Your <span class="text-primary">Portfolio Identity</span>
+        </h1>
+        <p class="font-body text-body-lg text-on-surface-variant text-pretty">
+          Provide your information below. When ready, Gemini will architect your custom portfolio code.
+        </p>
+      </header>
 
-        <!-- Glassmorphism Validation Alert Popup -->
-        <div id="validation-toast" class="validation-toast is-hidden" role="alert" aria-live="assertive">
-            <div id="validation-toast-icon" class="validation-toast-icon">
-                <i class="fa-solid fa-triangle-exclamation"></i>
+      <!-- Wizard Steps Nav -->
+      <div class="clay-inset rounded-clay-lg p-1.5 sm:p-2 grid grid-cols-3 gap-1.5 sm:gap-2" role="tablist" aria-label="Builder steps">
+        <button type="button" role="tab" aria-selected="true" data-step-button="profile" onclick="if(window.showStep) showStep('profile')" class="wizard-step-tab is-active rounded-clay-md px-2 sm:px-4 py-2.5 sm:py-3 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2.5 font-body text-xs sm:text-label-lg">
+          <span class="step-num w-6 h-6 rounded-full font-mono text-mono-sm flex items-center justify-center">1</span>
+          <span class="hidden sm:inline">Profile &amp; Identity</span>
+          <span class="sm:hidden">Profile</span>
+        </button>
+
+        <button type="button" role="tab" aria-selected="false" data-step-button="professional" onclick="if(window.showStep) showStep('professional')" class="wizard-step-tab rounded-clay-md px-2 sm:px-4 py-2.5 sm:py-3 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2.5 font-body text-xs sm:text-label-lg">
+          <span class="step-num w-6 h-6 rounded-full font-mono text-mono-sm flex items-center justify-center">2</span>
+          <span class="hidden sm:inline">Technical Arsenal</span>
+          <span class="sm:hidden">Arsenal</span>
+        </button>
+
+        <button type="button" role="tab" aria-selected="false" data-step-button="portfolio" onclick="if(window.showStep) showStep('portfolio')" class="wizard-step-tab rounded-clay-md px-2 sm:px-4 py-2.5 sm:py-3 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2.5 font-body text-xs sm:text-label-lg">
+          <span class="step-num w-6 h-6 rounded-full font-mono text-mono-sm flex items-center justify-center">3</span>
+          <span class="hidden sm:inline">AI Directives</span>
+          <span class="sm:hidden">Directives</span>
+        </button>
+      </div>
+
+      <!-- Form -->
+      <form id="builder-form" novalidate>
+
+        <!-- STEP 1: PROFILE & IDENTITY -->
+        <section data-step-panel="profile" class="builder-step-panel clay-card rounded-clay-xl p-5 sm:p-9 flex flex-col gap-6 sm:gap-7">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="font-headline text-headline-sm text-on-surface">
+              01. Personal Identity &amp; Assets
+            </h2>
+            <span class="clay-badge-blue inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-mono text-mono-sm text-primary">
+              <span class="material-symbols-outlined text-sm" aria-hidden="true">badge</span>
+              <span>Step 1 of 3</span>
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-8 items-start">
+
+            <!-- Left Column: Media Uploads -->
+            <div class="lg:col-span-4 flex flex-col gap-5">
+              <!-- Profile Photo -->
+              <div id="photo-upload-card" class="upload-dropzone-box clay-card-soft rounded-clay-lg p-6 flex flex-col items-center text-center gap-4">
+                {% if builder_state.wizard.profile.photo_url %}
+                  <img id="photo-preview-img" src="{{ builder_state.wizard.profile.photo_url }}" alt="Profile preview" class="avatar-preview-circle">
+                  <div id="photo-preview-placeholder" class="avatar-placeholder-circle is-hidden"><span class="material-symbols-outlined text-3xl" aria-hidden="true">photo_camera</span></div>
+                {% else %}
+                  <img id="photo-preview-img" src="" alt="Profile preview" class="avatar-preview-circle is-hidden">
+                  <div id="photo-preview-placeholder" class="avatar-placeholder-circle"><span class="material-symbols-outlined text-3xl" aria-hidden="true">photo_camera</span></div>
+                {% endif %}
+                <div class="flex flex-col gap-1">
+                  <h3 id="photo-status-title" class="font-body text-title-md text-on-surface">{% if builder_state.wizard.profile.photo_url %}Photo Attached{% else %}Profile Photo *{% endif %}</h3>
+                  <p id="photo-help-text" class="font-body text-body-sm text-on-surface-variant">JPG, PNG or WEBP (Max 5MB)</p>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                  <input type="file" id="wizard-photo-file" accept=".jpg,.jpeg,.png,.webp" class="is-hidden" style="display:none;">
+                  <input type="hidden" id="wizard-photo" value="{{ builder_state.wizard.profile.photo_url }}">
+                  <button type="button" id="btn-trigger-photo-upload" class="btn-upload-action">
+                    <span class="material-symbols-outlined text-base text-primary" aria-hidden="true">upload</span>
+                    <span id="photo-btn-label">{% if builder_state.wizard.profile.photo_url %}Change Photo{% else %}Upload Photo{% endif %}</span>
+                  </button>
+                  <button type="button" id="btn-remove-photo" class="btn-remove-action {% if not builder_state.wizard.profile.photo_url %}is-hidden{% endif %}" {% if not builder_state.wizard.profile.photo_url %}style="display:none;"{% endif %} aria-label="Remove Photo">
+                    <i class="fa-solid fa-trash-can"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Optional Resume -->
+              <div id="resume-upload-card" class="upload-dropzone-box clay-card-soft rounded-clay-lg p-6 flex flex-col items-center text-center gap-4">
+                <div class="w-20 h-20 clay-badge-mint rounded-full flex items-center justify-center text-secondary">
+                  <span class="material-symbols-outlined text-3xl" aria-hidden="true">description</span>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <h3 id="resume-status-title" class="font-body text-title-md text-on-surface">{% if builder_state.wizard.profile.resume_url %}CV Attached{% else %}Resume / CV (Optional){% endif %}</h3>
+                  <p id="resume-help-text" class="font-body text-body-sm text-on-surface-variant">PDF or DOCX (Max 10MB)</p>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                  <input type="file" id="wizard-resume-file" accept=".pdf,.doc,.docx" class="is-hidden" style="display:none;">
+                  <input type="hidden" id="wizard-resume" value="{{ builder_state.wizard.profile.resume_url }}">
+                  <button type="button" id="btn-trigger-resume-upload" class="btn-upload-action">
+                    <span class="material-symbols-outlined text-base text-secondary" aria-hidden="true">attach_file</span>
+                    <span id="resume-btn-label">{% if builder_state.wizard.profile.resume_url %}Change CV{% else %}Upload CV{% endif %}</span>
+                  </button>
+                  <button type="button" id="btn-remove-resume" class="btn-remove-action {% if not builder_state.wizard.profile.resume_url %}is-hidden{% endif %}" {% if not builder_state.wizard.profile.resume_url %}style="display:none;"{% endif %} aria-label="Remove CV">
+                    <i class="fa-solid fa-trash-can"></i>
+                  </button>
+                </div>
+              </div>
             </div>
-            <div class="validation-toast-content">
-                <div id="validation-toast-title" class="validation-toast-title">Validation Alert</div>
-                <div id="validation-toast-message" class="validation-toast-message">Please check required fields.</div>
+
+            <!-- Right Column: Form Inputs -->
+            <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div class="flex flex-col gap-1.5">
+                <label for="portfolio-name" class="font-body text-label-lg text-on-surface">
+                  Portfolio Draft Name <span class="text-primary">*</span>
+                </label>
+                <input id="portfolio-name" name="portfolio_name" type="text" required maxlength="150" value="{{ builder_state.portfolio.name }}" class="clay-inset w-full rounded-clay-md border-0 px-4 py-3 font-body text-body-md text-on-surface focus:ring-2 focus:ring-primary">
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <label for="portfolio-status" class="font-body text-label-lg text-on-surface">
+                  Status
+                </label>
+                <select id="portfolio-status" name="status" class="clay-inset w-full rounded-clay-md border-0 px-4 py-3 font-body text-body-md text-on-surface focus:ring-2 focus:ring-primary">
+                  <option value="draft" {% if builder_state.portfolio.status == 'draft' %}selected{% endif %}>Draft</option>
+                  <option value="published" {% if builder_state.portfolio.status == 'published' %}selected{% endif %}>Published</option>
+                  <option value="archived" {% if builder_state.portfolio.status == 'archived' %}selected{% endif %}>Archived</option>
+                </select>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <label for="wizard-name" class="font-body text-label-lg text-on-surface">
+                  Full Name <span class="text-primary">*</span>
+                </label>
+                <input id="wizard-name" type="text" maxlength="150" value="{{ builder_state.wizard.profile.name }}" placeholder="e.g. Soundira Rajan" class="clay-inset w-full rounded-clay-md border-0 px-4 py-3 font-body text-body-md text-on-surface focus:ring-2 focus:ring-primary">
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <label for="wizard-title" class="font-body text-label-lg text-on-surface">
+                  Professional Title <span class="text-primary">*</span>
+                </label>
+                <input id="wizard-title" type="text" maxlength="180" value="{{ builder_state.wizard.profile.professional_title }}" placeholder="e.g. Full Stack Developer" class="clay-inset w-full rounded-clay-md border-0 px-4 py-3 font-body text-body-md text-on-surface focus:ring-2 focus:ring-primary">
+              </div>
+
+              <div class="sm:col-span-2 flex flex-col gap-1.5">
+                <label for="wizard-introduction" class="font-body text-label-lg text-on-surface">
+                  Professional Bio / Introduction
+                </label>
+                <textarea id="wizard-introduction" rows="3" maxlength="2000" placeholder="Brief summary of your technical background, passions, and core focus..." class="clay-inset w-full rounded-clay-md border-0 px-4 py-3 font-body text-body-md text-on-surface focus:ring-2 focus:ring-primary">{{ builder_state.wizard.profile.introduction }}</textarea>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <label for="wizard-email" class="font-body text-label-lg text-on-surface">
+                  Contact Email
+                </label>
+                <input id="wizard-email" type="email" maxlength="320" value="{{ builder_state.wizard.profile.email }}" class="clay-inset w-full rounded-clay-md border-0 px-4 py-3 font-body text-body-md text-on-surface focus:ring-2 focus:ring-primary">
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <label for="wizard-phone" class="font-body text-label-lg text-on-surface">
+                  Phone Number
+                </label>
+                <input id="wizard-phone" type="text" maxlength="40" value="{{ builder_state.wizard.profile.phone }}" class="clay-inset w-full rounded-clay-md border-0 px-4 py-3 font-body text-body-md text-on-surface focus:ring-2 focus:ring-primary">
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <label for="wizard-location" class="font-body text-label-lg text-on-surface">
+                  Location
+                </label>
+                <input id="wizard-location" type="text" maxlength="150" value="{{ builder_state.wizard.profile.location }}" placeholder="e.g. San Francisco, CA" class="clay-inset w-full rounded-clay-md border-0 px-4 py-3 font-body text-body-md text-on-surface focus:ring-2 focus:ring-primary">
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <label for="wizard-website" class="font-body text-label-lg text-on-surface">
+                  Personal Website / Domain
+                </label>
+                <input id="wizard-website" type="url" maxlength="500" value="{{ builder_state.wizard.profile.website_url }}" class="clay-inset w-full rounded-clay-md border-0 px-4 py-3 font-body text-body-md text-on-surface focus:ring-2 focus:ring-primary">
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <label for="wizard-github" class="font-body text-label-lg text-on-surface">
+                  <i class="fa-brands fa-github"></i> GitHub Profile URL
+                </label>
+                <input id="wizard-github" type="url" maxlength="500" value="{{ builder_state.wizard.profile.github_url }}" placeholder="https://github.com/username" class="clay-inset w-full rounded-clay-md border-0 px-4 py-3 font-body text-body-md text-on-surface focus:ring-2 focus:ring-primary">
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <label for="wizard-linkedin" class="font-body text-label-lg text-on-surface">
+                  <i class="fa-brands fa-linkedin"></i> LinkedIn Profile URL
+                </label>
+                <input id="wizard-linkedin" type="url" maxlength="500" value="{{ builder_state.wizard.profile.linkedin_url }}" placeholder="https://linkedin.com/in/username" class="clay-inset w-full rounded-clay-md border-0 px-4 py-3 font-body text-body-md text-on-surface focus:ring-2 focus:ring-primary">
+              </div>
+
+              <div class="sm:col-span-2 flex flex-col gap-1.5">
+                <label for="wizard-other-links" class="font-body text-label-lg text-on-surface">
+                  Other Social Links (One per line: Label|URL)
+                </label>
+                <textarea id="wizard-other-links" rows="2" maxlength="1000" placeholder="Twitter|https://twitter.com/username&#10;Dribbble|https://dribbble.com/username" class="clay-inset w-full rounded-clay-md border-0 px-4 py-3 font-body text-body-md text-on-surface focus:ring-2 focus:ring-primary">{% for link in builder_state.wizard.profile.other_links %}{{ link.label }}|{{ link.url }}{% if not loop.last %}
+{% endif %}{% endfor %}</textarea>
+              </div>
             </div>
-            <button type="button" id="validation-toast-close" class="validation-toast-close" aria-label="Dismiss alert">
-                <i class="fa-solid fa-xmark"></i>
+          </div>
+
+          <div class="flex items-center justify-end pt-2">
+            <button type="button" data-next-step="professional" onclick="if(window.showStep) showStep('professional')" class="clay-btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-clay-md font-body text-label-lg">
+              <span>Next: Technical Arsenal</span>
+              <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
             </button>
-        </div>
+          </div>
+        </section>
+
+        <!-- STEP 2: TECHNICAL ARSENAL -->
+        <section data-step-panel="professional" class="builder-step-panel is-hidden clay-card rounded-clay-xl p-5 sm:p-9 flex flex-col gap-6 sm:gap-7">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="font-headline text-headline-sm text-on-surface">
+              02. Technical Arsenal &amp; Experience
+            </h2>
+            <span class="clay-badge-blue inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-mono text-mono-sm text-primary">
+              <span class="material-symbols-outlined text-sm" aria-hidden="true">code</span>
+              <span>Step 2 of 3</span>
+            </span>
+          </div>
+
+          <!-- Skills Cloud -->
+          <div class="flex flex-col gap-3">
+            <label for="wizard-skill-input" class="font-body text-label-lg text-on-surface">
+              Technical Skills &amp; Stack <span class="text-primary">*</span>
+            </label>
+            <div class="flex flex-wrap sm:flex-nowrap gap-3">
+              <input id="wizard-skill-input" type="text" maxlength="100" autocomplete="off" placeholder="Type a skill (e.g. Python, React, TypeScript, Docker) and press Enter" class="clay-inset flex-1 min-w-[200px] rounded-clay-md border-0 px-4 py-3 font-body text-body-md text-on-surface focus:ring-2 focus:ring-primary">
+              <button type="button" id="wizard-add-skill" class="clay-btn-secondary inline-flex items-center gap-2 px-5 py-3 rounded-clay-md font-body text-label-lg">
+                <span class="material-symbols-outlined text-base text-primary" aria-hidden="true">add</span>
+                <span>Add Skill</span>
+              </button>
+            </div>
+            <div class="skills-chips-list" id="wizard-skills-list"></div>
+          </div>
+
+          <!-- Work Experience -->
+          <div class="flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <label class="font-body text-title-md text-on-surface flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary" aria-hidden="true">work</span>
+                <span>Work Experience</span>
+              </label>
+              <button type="button" id="wizard-add-experience" class="clay-btn-secondary inline-flex items-center gap-1.5 px-4 py-2 rounded-clay-sm font-body text-body-sm">
+                <span class="material-symbols-outlined text-base text-primary" aria-hidden="true">add</span>
+                <span>Add Position</span>
+              </button>
+            </div>
+            <div id="wizard-experience-list"></div>
+          </div>
+
+          <!-- Education -->
+          <div class="flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <label class="font-body text-title-md text-on-surface flex items-center gap-2">
+                <span class="material-symbols-outlined text-secondary" aria-hidden="true">school</span>
+                <span>Education</span>
+              </label>
+              <button type="button" id="wizard-add-education" class="clay-btn-secondary inline-flex items-center gap-1.5 px-4 py-2 rounded-clay-sm font-body text-body-sm">
+                <span class="material-symbols-outlined text-base text-secondary" aria-hidden="true">add</span>
+                <span>Add Degree</span>
+              </button>
+            </div>
+            <div id="wizard-education-list"></div>
+          </div>
+
+          <!-- Certifications & Achievements -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div class="flex flex-col gap-1.5">
+              <label for="wizard-certifications" class="font-body text-label-lg text-on-surface">
+                Certifications (One per line)
+              </label>
+              <textarea id="wizard-certifications" rows="3" class="clay-inset w-full rounded-clay-md border-0 px-4 py-3 font-body text-body-md text-on-surface focus:ring-2 focus:ring-primary">{% for cert in builder_state.wizard.professional.certifications %}{{ cert.name }}{% if not loop.last %}
+{% endif %}{% endfor %}</textarea>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label for="wizard-achievements" class="font-body text-label-lg text-on-surface">
+                Key Achievements / Awards (One per line)
+              </label>
+              <textarea id="wizard-achievements" rows="3" class="clay-inset w-full rounded-clay-md border-0 px-4 py-3 font-body text-body-md text-on-surface focus:ring-2 focus:ring-primary">{% for a in builder_state.wizard.professional.achievements %}{{ a.title }}{% if not loop.last %}
+{% endif %}{% endfor %}</textarea>
+            </div>
+          </div>
+
+          <div class="flex flex-col-reverse sm:flex-row items-center justify-between gap-3 pt-2">
+            <button type="button" data-prev-step="profile" onclick="if(window.showStep) showStep('profile')" class="clay-btn-secondary w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-clay-md font-body text-label-lg">
+              <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_back</span>
+              <span>Back: Profile</span>
+            </button>
+            <button type="button" data-next-step="portfolio" onclick="if(window.showStep) showStep('portfolio')" class="clay-btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-clay-md font-body text-label-lg">
+              <span>Next: AI Directives</span>
+              <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- STEP 3: PORTFOLIO & AI DIRECTIVES -->
+        <section data-step-panel="portfolio" class="builder-step-panel is-hidden clay-card rounded-clay-xl p-5 sm:p-9 flex flex-col gap-6 sm:gap-7">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="font-headline text-headline-sm text-on-surface">
+              03. AI Directives &amp; Design Directives
+            </h2>
+            <span class="clay-badge-blue inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-mono text-mono-sm text-primary">
+              <span class="material-symbols-outlined text-sm" aria-hidden="true">auto_awesome</span>
+              <span>Step 3 of 3</span>
+            </span>
+          </div>
+
+          <!-- Projects -->
+          <div class="flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <label class="font-body text-title-md text-on-surface flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary" aria-hidden="true">laptop_mac</span>
+                <span>Featured Projects</span>
+              </label>
+              <button type="button" id="wizard-add-project" class="clay-btn-secondary inline-flex items-center gap-1.5 px-4 py-2 rounded-clay-sm font-body text-body-sm">
+                <span class="material-symbols-outlined text-base text-primary" aria-hidden="true">add</span>
+                <span>Add Project</span>
+              </button>
+            </div>
+            <div id="wizard-projects-list"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div class="flex flex-col gap-1.5">
+              <label for="wizard-theme" class="font-body text-label-lg text-on-surface">
+                <i class="fa-solid fa-palette text-primary"></i> Color Theme
+              </label>
+              <select id="wizard-theme" class="clay-inset w-full rounded-clay-md border-0 px-4 py-3 font-body text-body-md text-on-surface focus:ring-2 focus:ring-primary">
+                <option value="auto" {% if not builder_state.wizard.portfolio.design_preferences.theme or builder_state.wizard.portfolio.design_preferences.theme in ['auto', 'none', ''] %}selected{% endif %}>No Preference (AI Decides)</option>
+                <option value="dark" {% if builder_state.wizard.portfolio.design_preferences.theme == 'dark' %}selected{% endif %}>Obsidian Dark (Recommended)</option>
+                <option value="light" {% if builder_state.wizard.portfolio.design_preferences.theme == 'light' %}selected{% endif %}>Clean Minimalist Light</option>
+                <option value="milk_green" {% if builder_state.wizard.portfolio.design_preferences.theme == 'milk_green' %}selected{% endif %}>Milk Green / Sage &amp; Mint</option>
+                <option value="emerald" {% if builder_state.wizard.portfolio.design_preferences.theme == 'emerald' %}selected{% endif %}>Emerald Glow</option>
+                <option value="indigo" {% if builder_state.wizard.portfolio.design_preferences.theme == 'indigo' %}selected{% endif %}>Midnight Indigo &amp; Slate</option>
+                <option value="cyan" {% if builder_state.wizard.portfolio.design_preferences.theme == 'cyan' %}selected{% endif %}>Cyber Cyan &amp; Neon</option>
+                <option value="crimson" {% if builder_state.wizard.portfolio.design_preferences.theme == 'crimson' %}selected{% endif %}>Crimson &amp; Velvet Red</option>
+                <option value="violet" {% if builder_state.wizard.portfolio.design_preferences.theme == 'violet' %}selected{% endif %}>Purple Galaxy &amp; Violet</option>
+                <option value="amber" {% if builder_state.wizard.portfolio.design_preferences.theme == 'amber' %}selected{% endif %}>Sunset Amber &amp; Warm Gold</option>
+                <option value="monochrome" {% if builder_state.wizard.portfolio.design_preferences.theme == 'monochrome' %}selected{% endif %}>Monochrome High-Contrast</option>
+                <option value="nordic" {% if builder_state.wizard.portfolio.design_preferences.theme == 'nordic' %}selected{% endif %}>Nordic Frosted Glass</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="wizard-style" class="font-body text-label-lg text-on-surface">
+                <i class="fa-solid fa-shapes text-secondary"></i> Portfolio Style
+              </label>
+              <select id="wizard-style" class="clay-inset w-full rounded-clay-md border-0 px-4 py-3 font-body text-body-md text-on-surface focus:ring-2 focus:ring-primary">
+                <option value="auto" {% if not builder_state.wizard.portfolio.design_preferences.style or builder_state.wizard.portfolio.design_preferences.style in ['auto', 'none', ''] %}selected{% endif %}>No Preference (AI Decides)</option>
+                <option value="modern" {% if builder_state.wizard.portfolio.design_preferences.style == 'modern' %}selected{% endif %}>Modern Bento Grid (Recommended)</option>
+                <option value="minimal" {% if builder_state.wizard.portfolio.design_preferences.style == 'minimal' %}selected{% endif %}>Minimalist Clean</option>
+                <option value="glassmorphism" {% if builder_state.wizard.portfolio.design_preferences.style == 'glassmorphism' %}selected{% endif %}>Glassmorphism &amp; Frosted Glass</option>
+                <option value="terminal" {% if builder_state.wizard.portfolio.design_preferences.style == 'terminal' %}selected{% endif %}>Developer Terminal</option>
+                <option value="creative" {% if builder_state.wizard.portfolio.design_preferences.style == 'creative' %}selected{% endif %}>Creative Showcase &amp; Magazine</option>
+                <option value="professional" {% if builder_state.wizard.portfolio.design_preferences.style == 'professional' %}selected{% endif %}>Executive &amp; Corporate Tech</option>
+                <option value="futuristic" {% if builder_state.wizard.portfolio.design_preferences.style == 'futuristic' %}selected{% endif %}>Cyberpunk &amp; Futuristic HUD</option>
+              </select>
+            </div>
+
+            <div class="sm:col-span-2 flex flex-col gap-1.5">
+              <label for="wizard-animation" class="font-body text-label-lg text-on-surface">
+                <i class="fa-solid fa-wand-magic-sparkles text-primary"></i> Animation
+              </label>
+              <select id="wizard-animation" class="clay-inset w-full rounded-clay-md border-0 px-4 py-3 font-body text-body-md text-on-surface focus:ring-2 focus:ring-primary">
+                <option value="auto" {% if not builder_state.wizard.portfolio.design_preferences.animation or builder_state.wizard.portfolio.design_preferences.animation in ['auto', 'none', ''] %}selected{% endif %}>No Preference (AI Decides)</option>
+                <option value="smooth" {% if builder_state.wizard.portfolio.design_preferences.animation in ['smooth', 'subtle'] %}selected{% endif %}>Silky Smooth &amp; Floating (Recommended)</option>
+                <option value="moderate" {% if builder_state.wizard.portfolio.design_preferences.animation == 'moderate' %}selected{% endif %}>Subtle &amp; Moderate Scroll Reveals</option>
+                <option value="dynamic" {% if builder_state.wizard.portfolio.design_preferences.animation in ['dynamic', 'rich'] %}selected{% endif %}>Luminous Glowing &amp; Dynamic</option>
+                <option value="interactive" {% if builder_state.wizard.portfolio.design_preferences.animation == 'interactive' %}selected{% endif %}>Interactive Micro-Interactions &amp; Hover Lift</option>
+                <option value="none" {% if builder_state.wizard.portfolio.design_preferences.animation == 'none' %}selected{% endif %}>Static &amp; Minimal (Reduced Motion)</option>
+              </select>
+            </div>
+
+            <div class="sm:col-span-2 flex flex-col gap-1.5">
+              <label for="wizard-design-prompt" class="font-body text-label-lg text-on-surface">
+                Custom AI Design Directives (Optional)
+              </label>
+              <textarea id="wizard-design-prompt" rows="3" placeholder="e.g. Make project cards high-contrast bento cards with glowing borders and prominent GitHub repo links..." class="clay-inset w-full rounded-clay-md border-0 px-4 py-3 font-body text-body-md text-on-surface focus:ring-2 focus:ring-primary">{{ builder_state.wizard.portfolio.design_prompt }}</textarea>
+            </div>
+          </div>
+
+          <!-- Hidden supporting fields to prevent script error -->
+          <div style="display:none;">
+            <textarea id="wizard-services">{% for s in builder_state.wizard.portfolio.services %}{{ s.name if s is mapping else s }}{% if not loop.last %}
+{% endif %}{% endfor %}</textarea>
+            <textarea id="wizard-languages">{% for l in builder_state.wizard.portfolio.languages %}{{ l.language if l is mapping else l }}{% if not loop.last %}
+{% endif %}{% endfor %}</textarea>
+            <textarea id="wizard-overview">{{ builder_state.wizard.portfolio.overview }}</textarea>
+            <div id="wizard-custom-sections-list"></div>
+            <button type="button" id="wizard-add-custom-section"></button>
+            <div id="builder-error"></div>
+          </div>
+
+          <div class="flex flex-col-reverse sm:flex-row items-center justify-between gap-3 pt-2">
+            <button type="button" data-prev-step="professional" onclick="if(window.showStep) showStep('professional')" class="clay-btn-secondary w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-clay-md font-body text-label-lg">
+              <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_back</span>
+              <span>Back: Arsenal</span>
+            </button>
+            <button type="button" id="generate-portfolio" class="clay-btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-clay-md font-body text-label-lg">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>Generate Portfolio</span>
+            </button>
+          </div>
+        </section>
+
+      </form>
     </main>
 
-    <script>
-        window.__BUILDER_STATE__ = {{ builder_state | tojson }};
-        window.__CSRF_TOKEN__ = "{{ csrf_token }}";
+    <!-- Claymorphic AI Generation Loading Modal -->
+    <div id="ai-generation-modal" class="ai-gen-modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="ai-gen-title">
+      <div class="ai-gen-backdrop"></div>
+      <div class="ai-gen-card">
+        <div class="ai-gen-orb-wrap">
+          <div class="ai-gen-ring-spinner"></div>
+          <div class="ai-gen-core-icon">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+          </div>
+        </div>
+        <div class="ai-gen-badge">
+          <span class="pulse-dot"></span>
+          <span>Gemini AI Engine Active</span>
+        </div>
+        <h3 id="ai-gen-title" class="ai-gen-title">Architecting Your Portfolio</h3>
+        <p id="ai-gen-status-text" class="ai-gen-status-text">Analyzing your experience &amp; skills with Gemini...</p>
+        <div class="ai-gen-progress-track">
+          <div id="ai-gen-progress-bar" class="ai-gen-progress-bar"></div>
+        </div>
+        <div class="ai-gen-stages">
+          <span id="ai-stage-1" class="ai-stage-item is-active"><i class="fa-solid fa-circle-check"></i> Parse Data</span>
+          <span id="ai-stage-2" class="ai-stage-item"><i class="fa-solid fa-layer-group"></i> Layout &amp; Bento</span>
+          <span id="ai-stage-3" class="ai-stage-item"><i class="fa-solid fa-code"></i> Styling</span>
+          <span id="ai-stage-4" class="ai-stage-item"><i class="fa-solid fa-rocket"></i> Launch Preview</span>
+        </div>
+        <p class="ai-gen-tip"><i class="fa-solid fa-shield-halved"></i> 100% Data Preservation &bull; Zero Truncation</p>
+      </div>
+    </div>
 
-        // Instant reliable step switching
-        window.showStep = function(step) {
-            if (!step) return;
-            document.querySelectorAll('[data-step-panel]').forEach(function(panel) {
-                var isMatch = panel.getAttribute('data-step-panel') === step;
-                panel.classList.toggle('is-hidden', !isMatch);
-                panel.style.display = isMatch ? 'block' : 'none';
-            });
-            document.querySelectorAll('[data-step-button]').forEach(function(btn) {
-                var isMatch = btn.getAttribute('data-step-button') === step;
-                btn.classList.toggle('is-active', isMatch);
-            });
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        };
-    </script>
-    <script src="{{ url_for('static', filename='js/builder.js') }}?v={{ range(10000, 999999) | random }}"></script>
+    <!-- Validation Alert Toast Popup -->
+    <div id="validation-toast" class="validation-toast is-hidden" role="alert" aria-live="assertive">
+      <div id="validation-toast-icon" class="validation-toast-icon">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div id="validation-toast-title" class="validation-toast-title">Validation Alert</div>
+        <div id="validation-toast-message" class="validation-toast-message">Please check required fields.</div>
+      </div>
+      <button type="button" id="validation-toast-close" class="validation-toast-close" aria-label="Dismiss alert">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    window.__BUILDER_STATE__ = {{ builder_state | tojson }};
+    window.__CSRF_TOKEN__ = "{{ csrf_token }}";
+
+    // Instant reliable step switching
+    window.showStep = function(step) {
+      if (!step) return;
+      document.querySelectorAll('[data-step-panel]').forEach(function(panel) {
+        var isMatch = panel.getAttribute('data-step-panel') === step;
+        panel.classList.toggle('is-hidden', !isMatch);
+      });
+      document.querySelectorAll('[data-step-button]').forEach(function(btn) {
+        var isMatch = btn.getAttribute('data-step-button') === step;
+        btn.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+        btn.classList.toggle('is-active', isMatch);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    var themeToggleBtn = document.getElementById("theme-toggle-btn");
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener("click", function() {
+        var currentTheme = document.documentElement.getAttribute("data-theme") || "light";
+        var nextTheme = currentTheme === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", nextTheme);
+        localStorage.setItem("clay_theme", nextTheme);
+      });
+    }
+  </script>
+  <script src="{{ url_for('static', filename='js/builder.js') }}?v=2.5.0"></script>
 </body>
 </html>
