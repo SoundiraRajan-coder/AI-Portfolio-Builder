@@ -1,155 +1,290 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Sign in to AI Portfolio Builder">
-    <title>Sign In | AI Portfolio Builder</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <style>
-        .auth-container {
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 32px 16px;
-        }
-        .auth-box {
-            width: 100%;
-            max-width: 440px;
-            padding: 40px;
-            text-align: center;
-        }
-        .auth-logo {
-            margin: 0 auto 20px;
-            display: flex;
-            justify-content: center;
-        }
-        .auth-box h1 {
-            font-size: 1.8rem;
-            margin-bottom: 10px;
-        }
-        .auth-box p {
-            color: var(--text-muted);
-            font-size: 0.92rem;
-            margin-bottom: 30px;
-        }
-        .google-auth-btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            width: 100%;
-            padding: 13px 20px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            border-radius: var(--radius-md);
-            color: #ffffff;
-            font-size: 0.94rem;
-            font-weight: 600;
-            text-decoration: none;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-        .google-auth-btn:hover {
-            background: rgba(255, 255, 255, 0.15);
-            border-color: rgba(255, 255, 255, 0.28);
-            transform: translateY(-2px);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-        }
-        .google-icon-svg {
-            width: 20px;
-            height: 20px;
-        }
-        .auth-footer-note {
-            margin-top: 24px;
-            font-size: 0.76rem;
-            color: var(--text-muted);
-            line-height: 1.5;
-        }
-        .back-home-link {
-            margin-top: 24px;
-            color: var(--text-muted);
-            text-decoration: none;
-            font-size: 0.86rem;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            transition: color 0.15s;
-        }
-        .back-home-link:hover {
-            color: #ffffff;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sign in to AI Portfolio Builder">
+  <title>Sign In | AI Portfolio Builder</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#2447C4',
+            'primary-container': '#1A369B',
+            'on-primary': '#FFFFFF',
+            'secondary': '#0F766E',
+            'secondary-soft': '#CCFBF1',
+            'on-secondary-soft': '#115E59',
+            'accent-coral': '#C2410C',
+            'accent-coral-soft': '#FFEDD5',
+            'surface': '#EAF0F8',
+            'surface-clay': '#FFFFFF',
+            'surface-recessed': '#F3F6FB',
+            'on-surface': '#182235',
+            'on-surface-variant': '#475569',
+            'outline-variant': '#D5DFEE',
+          },
+          fontFamily: {
+            'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+            'mono': ['"Source Code Pro"', 'monospace'],
+          },
+          fontSize: {
+            'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.8px', fontWeight: '800' }],
+            'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '800' }],
+            'title-md': ['17px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+            'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+            'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+          },
+          borderRadius: {
+            'clay-xl': '32px',
+            'clay-lg': '24px',
+            'clay-md': '18px',
+            'clay-sm': '14px',
+            'full': '9999px',
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+
+    /* Signature Claymorphism Surfaces */
+    .clay-card {
+      background: #FFFFFF;
+      box-shadow:
+        14px 18px 34px rgba(30, 58, 138, 0.10),
+        inset 4px 6px 14px rgba(255, 255, 255, 0.95),
+        inset -6px -8px 16px rgba(148, 163, 184, 0.22);
+    }
+    .clay-inset {
+      background: #EAF0F8;
+      box-shadow:
+        inset 4px 5px 10px rgba(148, 163, 184, 0.24),
+        inset -3px -4px 8px rgba(255, 255, 255, 0.85);
+    }
+    .clay-btn-primary {
+      background: #2447C4;
+      box-shadow:
+        0 12px 24px -4px rgba(36, 71, 196, 0.36),
+        inset 2px 4px 8px rgba(255, 255, 255, 0.38),
+        inset -3px -5px 10px rgba(15, 23, 42, 0.28);
+      transition: transform 140ms ease-out, background-color 140ms ease-out;
+    }
+    .clay-btn-secondary {
+      background: #FFFFFF;
+      box-shadow:
+        8px 12px 24px rgba(30, 58, 138, 0.10),
+        inset 2px 3px 8px rgba(255, 255, 255, 0.95),
+        inset -3px -4px 10px rgba(148, 163, 184, 0.24);
+      transition: transform 140ms ease-out, background-color 140ms ease-out;
+    }
+    .clay-btn-secondary:hover {
+      background: #F8FAFC;
+      transform: translateY(-2px);
+    }
+    .clay-btn-secondary:active {
+      transform: translateY(1px);
+    }
+    .clay-badge-blue {
+      background: #DBEAFE;
+      box-shadow:
+        4px 6px 12px rgba(36, 71, 196, 0.12),
+        inset 2px 3px 6px rgba(255, 255, 255, 0.85),
+        inset -2px -3px 6px rgba(36, 71, 196, 0.15);
+    }
+    .clay-badge-mint {
+      background: #D1FAE5;
+      box-shadow:
+        4px 6px 12px rgba(15, 118, 110, 0.12),
+        inset 2px 3px 6px rgba(255, 255, 255, 0.85),
+        inset -2px -3px 6px rgba(15, 118, 110, 0.15);
+    }
+    .clay-badge-coral {
+      background: #FFEDD5;
+      box-shadow:
+        4px 6px 12px rgba(194, 65, 12, 0.12),
+        inset 2px 3px 6px rgba(255, 255, 255, 0.85),
+        inset -2px -3px 6px rgba(194, 65, 12, 0.15);
+    }
+    .flash-dismissed {
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    /* Moving Clay Background Objects */
+    .clay-orb-blue {
+      background: radial-gradient(circle at 32% 28%, #FFFFFF 0%, #BFDBFE 45%, #93C5FD 100%);
+      box-shadow:
+        18px 24px 40px rgba(36, 71, 196, 0.14),
+        inset -10px -12px 24px rgba(36, 71, 196, 0.18),
+        inset 8px 8px 18px rgba(255, 255, 255, 0.9);
+    }
+    .clay-orb-mint {
+      background: radial-gradient(circle at 30% 28%, #FFFFFF 0%, #A7F3D0 48%, #6EE7B7 100%);
+      box-shadow:
+        16px 20px 36px rgba(15, 118, 110, 0.12),
+        inset -8px -10px 20px rgba(15, 118, 110, 0.18),
+        inset 8px 8px 16px rgba(255, 255, 255, 0.9);
+    }
+    .clay-orb-coral {
+      background: radial-gradient(circle at 32% 28%, #FFFFFF 0%, #FED7AA 48%, #FDBA74 100%);
+      box-shadow:
+        16px 20px 36px rgba(194, 65, 12, 0.12),
+        inset -8px -10px 20px rgba(194, 65, 12, 0.18),
+        inset 8px 8px 16px rgba(255, 255, 255, 0.9);
+    }
+    .clay-pill-float {
+      background: linear-gradient(145deg, #FFFFFF 0%, #DCE6F7 100%);
+      box-shadow:
+        14px 18px 30px rgba(30, 58, 138, 0.10),
+        inset 4px 5px 10px rgba(255, 255, 255, 0.95),
+        inset -5px -6px 12px rgba(148, 163, 184, 0.24);
+    }
+
+    @keyframes clay-float-a {
+      0%, 100% { transform: translate3d(0px, 0px, 0px) rotate(0deg); }
+      50% { transform: translate3d(24px, -22px, 0px) rotate(8deg); }
+    }
+    @keyframes clay-float-b {
+      0%, 100% { transform: translate3d(0px, 0px, 0px) rotate(-6deg); }
+      50% { transform: translate3d(-26px, 20px, 0px) rotate(6deg); }
+    }
+    @keyframes clay-float-c {
+      0%, 100% { transform: translate3d(0px, 0px, 0px); }
+      50% { transform: translate3d(18px, 24px, 0px); }
+    }
+    .anim-clay-a { animation: clay-float-a 14s ease-in-out infinite; }
+    .anim-clay-b { animation: clay-float-b 18s ease-in-out infinite; }
+    .anim-clay-c { animation: clay-float-c 16s ease-in-out infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .anim-clay-a, .anim-clay-b, .anim-clay-c {
+        animation: none !important;
+      }
+    }
+  </style>
 </head>
-<body>
-    <div class="auth-container">
-        <div class="auth-logo">
-            <a class="brand" href="{{ url_for('main.home') }}">
-                <span class="brand-mark" aria-hidden="true">AI</span>
-                <span>AI Portfolio Builder</span>
-            </a>
-        </div>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <main class="relative min-h-screen overflow-hidden flex flex-col items-center justify-center px-4 sm:px-6 py-10 sm:py-12">
 
-        <div class="glass-card auth-box">
-            <span class="eyebrow" style="margin-bottom: 8px;"><i class="fa-solid fa-lock"></i> Developer Workspace</span>
-            <h1>Welcome Back</h1>
-            <p>Sign in with your Google account to access your portfolio drafts and builder workspace.</p>
-
-            {% with messages = get_flashed_messages(with_categories=true) %}
-                {% if messages %}
-                    <div class="flash-stack" role="alert">
-                        {% for category, message in messages %}
-                            <div class="flash-message {{ category }}" data-flash-toast>
-                                <div class="flash-icon">
-                                    {% if category == 'success' %}
-                                        <i class="fa-solid fa-circle-check"></i>
-                                    {% elif category == 'error' %}
-                                        <i class="fa-solid fa-circle-exclamation"></i>
-                                    {% else %}
-                                        <i class="fa-solid fa-circle-info"></i>
-                                    {% endif %}
-                                </div>
-                                <span class="flash-text">{{ message }}</span>
-                                <button type="button" class="flash-close-btn" aria-label="Close notification" onclick="var p=this.closest('.flash-message'); if(p){ p.classList.add('flash-dismissed'); setTimeout(function(){p.remove();},350); }">
-                                    <i class="fa-solid fa-xmark"></i>
-                                </button>
-                            </div>
-                        {% endfor %}
-                    </div>
-                {% endif %}
-            {% endwith %}
-
-            <a class="google-auth-btn" href="{{ url_for('auth.google_login') }}">
-                <svg class="google-icon-svg" viewBox="0 0 24 24">
-                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-                </svg>
-                <span>Continue with Google</span>
-            </a>
-
-            <p class="auth-footer-note">
-                Encrypted authentication via Google OAuth 2.0. Credentials are never stored locally.
-            </p>
-        </div>
-
-        <a class="back-home-link" href="{{ url_for('main.home') }}">
-            <i class="fa-solid fa-arrow-left"></i> Back to Homepage
+    <!-- Floating 3D Clay Spheres & Capsules in Background -->
+    <div class="absolute inset-0 pointer-events-none select-none z-0" aria-hidden="true">
+      <div class="anim-clay-a clay-orb-blue w-48 h-48 rounded-full absolute -top-10 left-16 opacity-80"></div>
+      <div class="anim-clay-b clay-orb-mint w-36 h-36 rounded-full absolute top-24 right-24 opacity-75"></div>
+      <div class="anim-clay-c clay-orb-coral w-32 h-32 rounded-full absolute bottom-16 left-1/4 opacity-75"></div>
+      <div class="anim-clay-a clay-pill-float w-52 h-24 rounded-full absolute bottom-12 right-16 opacity-80" style="animation-delay: -5s;"></div>
     </div>
-    <script>
-        document.querySelectorAll("[data-flash-toast]").forEach((toast) => {
-            setTimeout(() => {
-                toast.classList.add("flash-dismissed");
-                setTimeout(() => toast.remove(), 350);
-            }, 4000);
-        });
-    </script>
+
+    <!-- Centered Auth Container -->
+    <div class="relative z-10 w-full max-w-md flex flex-col items-center gap-7">
+
+      <!-- Brand Lockup -->
+      <a href="{{ url_for('main.home') }}" class="inline-flex items-center gap-3 text-on-surface hover:text-primary transition-colors">
+        <span class="w-10 h-10 clay-btn-primary rounded-clay-sm flex items-center justify-center font-mono text-mono-sm text-on-primary" aria-hidden="true">AI</span>
+        <span class="font-body text-title-md text-on-surface">AI Portfolio Builder</span>
+      </a>
+
+      <!-- Auth Clay Card -->
+      <section class="w-full clay-card rounded-clay-xl p-6 sm:p-10 flex flex-col items-center text-center gap-5" aria-labelledby="login-title">
+        <div class="inline-flex">
+          <span class="clay-badge-blue inline-flex items-center gap-2 px-4 py-1.5 rounded-full font-mono text-mono-sm text-primary uppercase">
+            <span class="material-symbols-outlined text-sm" aria-hidden="true">lock</span>
+            <span>Developer Workspace</span>
+          </span>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <h1 id="login-title" class="font-headline text-headline-lg-mobile sm:text-headline-lg text-on-surface text-balance">
+            Welcome Back
+          </h1>
+          <p class="font-body text-body-md text-on-surface-variant text-pretty">
+            Sign in with your Google account to access your portfolio drafts and builder workspace.
+          </p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="w-full space-y-2 text-left" role="alert" aria-live="polite">
+              {% for category, message in messages %}
+                <div class="clay-card rounded-clay-md px-3.5 py-2.5 flex items-center justify-between gap-2.5 border border-outline-variant" data-flash-toast>
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="{% if category == 'error' %}clay-badge-coral text-accent-coral{% elif category == 'success' %}clay-badge-mint text-secondary{% else %}clay-badge-blue text-primary{% endif %} w-7 h-7 shrink-0 rounded-clay-sm flex items-center justify-center">
+                      <span class="material-symbols-outlined text-sm" aria-hidden="true">
+                        {% if category == 'error' %}error{% elif category == 'success' %}check_circle{% else %}info{% endif %}
+                      </span>
+                    </span>
+                    <span class="font-body text-body-sm text-on-surface">{{ message }}</span>
+                  </div>
+                  <button type="button" onclick="var p=this.closest('[data-flash-toast]'); if(p){ p.classList.add('flash-dismissed'); setTimeout(function(){p.remove();},300); }" class="text-on-surface-variant hover:text-on-surface p-1 rounded-clay-sm shrink-0" aria-label="Dismiss notification">
+                    <span class="material-symbols-outlined text-sm" aria-hidden="true">close</span>
+                  </button>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <!-- Google OAuth Action -->
+        <div class="w-full clay-inset rounded-clay-lg p-2.5 mt-1">
+          <a href="{{ url_for('auth.google_login') }}" class="clay-btn-secondary w-full inline-flex items-center justify-center gap-3 px-6 py-3.5 rounded-clay-md text-on-surface font-body text-label-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"></path>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"></path>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"></path>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"></path>
+            </svg>
+            <span>Continue with Google</span>
+          </a>
+        </div>
+
+        <p class="font-body text-body-sm text-on-surface-variant text-pretty pt-1">
+          Encrypted authentication via Google OAuth 2.0. Credentials are never stored locally.
+        </p>
+      </section>
+
+      <!-- Back Link -->
+      <a href="{{ url_for('main.home') }}" class="inline-flex items-center gap-2 font-body text-label-lg text-on-surface-variant hover:text-primary transition-colors">
+        <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_back</span>
+        <span>Back to Homepage</span>
+      </a>
+
+    </div>
+  </main>
+
+  <script>
+    document.querySelectorAll("[data-flash-toast]").forEach(function(toast) {
+      setTimeout(function() {
+        toast.classList.add("flash-dismissed");
+        setTimeout(function() { toast.remove(); }, 350);
+      }, 4000);
+    });
+  </script>
 </body>
 </html>
