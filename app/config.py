@@ -36,7 +36,7 @@ class Config:
     GOOGLE_CLIENT_ID = _get_env_cleaned("GOOGLE_CLIENT_ID")
     GOOGLE_CLIENT_SECRET = _get_env_cleaned("GOOGLE_CLIENT_SECRET")
     GEMINI_API_KEY = _get_env_cleaned("GEMINI_API_KEY", "GOOGLE_API_KEY")
-    GEMINI_MODEL = _get_env_cleaned("GEMINI_MODEL", default="gemini-3.7-flash")
+    GEMINI_MODEL = _get_env_cleaned("GEMINI_MODEL", default="gemini-4.0-flash")
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     _SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE")

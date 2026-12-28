@@ -59,6 +59,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/clay_dark.css') }}">
+  <script>
+    (function() {
+      var saved = localStorage.getItem("clay_theme") || localStorage.getItem("forge_theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    })();
+  </script>
   <style>
     .material-symbols-outlined {
       display: inline-block;
@@ -212,10 +219,13 @@
           <span class="font-body text-[15px] sm:text-title-md text-on-surface truncate">AI Portfolio Builder</span>
         </a>
 
-        <div class="flex items-center gap-4 sm:gap-6 shrink-0">
+        <div class="flex items-center gap-3 sm:gap-5 shrink-0">
           <a href="#features" class="hidden sm:inline-block font-body text-label-lg text-on-surface-variant hover:text-on-surface transition-colors">
             Capabilities
           </a>
+          <button type="button" id="theme-toggle-btn" class="clay-btn-secondary w-9 h-9 sm:w-10 sm:h-10 rounded-clay-sm flex items-center justify-center text-on-surface-variant hover:text-on-surface" aria-label="Switch to dark mode" title="Switch to dark mode">
+            <span data-theme-icon class="material-symbols-outlined text-lg" aria-hidden="true">dark_mode</span>
+          </button>
           <a href="{{ url_for('auth.login') }}" class="clay-btn-primary inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-clay-sm text-on-primary font-body text-label-lg whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
             <span>Sign In</span>
             <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
@@ -341,7 +351,7 @@
                       <span class="clay-badge-blue w-8 h-8 shrink-0 rounded-clay-sm flex items-center justify-center text-primary">
                         <span class="material-symbols-outlined text-base" aria-hidden="true">memory</span>
                       </span>
-                      <span class="font-body text-body-sm text-on-surface">Gemini 3.6 Flash Engine</span>
+                      <span class="font-body text-body-sm text-on-surface">Gemini 4.0 Flash Engine</span>
                     </div>
                     <span class="font-mono text-mono-sm text-secondary shrink-0">ACTIVE</span>
                   </div>
@@ -464,5 +474,6 @@
     </footer>
 
   </div>
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 </body>
 </html>

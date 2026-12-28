@@ -56,6 +56,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/clay_dark.css') }}">
+  <script>
+    (function() {
+      var saved = localStorage.getItem("clay_theme") || localStorage.getItem("forge_theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    })();
+  </script>
   <style>
     .material-symbols-outlined {
       display: inline-block;
@@ -202,6 +209,13 @@
       <div class="anim-clay-a clay-pill-float w-52 h-24 rounded-full absolute bottom-12 right-16 opacity-80" style="animation-delay: -5s;"></div>
     </div>
 
+    <!-- Theme Toggle Top-Right -->
+    <div class="fixed top-4 right-4 sm:top-6 sm:right-6 z-20">
+      <button type="button" id="theme-toggle-btn" class="clay-btn-secondary w-10 h-10 rounded-clay-sm flex items-center justify-center text-on-surface-variant hover:text-on-surface" aria-label="Switch to dark mode" title="Switch to dark mode">
+        <span data-theme-icon class="material-symbols-outlined text-lg" aria-hidden="true">dark_mode</span>
+      </button>
+    </div>
+
     <!-- Centered Auth Container -->
     <div class="relative z-10 w-full max-w-md flex flex-col items-center gap-7">
 
@@ -286,5 +300,6 @@
       }, 4000);
     });
   </script>
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 </body>
 </html>

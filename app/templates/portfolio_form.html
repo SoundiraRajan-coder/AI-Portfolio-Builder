@@ -57,6 +57,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/clay_dark.css') }}">
   <style>
     .material-symbols-outlined {
       display: inline-block;
@@ -143,28 +144,6 @@
       transition: opacity 0.3s ease, transform 0.3s ease;
     }
 
-    /* Dark Mode Toggle Support */
-    html[data-theme="dark"] body {
-      background-color: #0B1120 !important;
-      color: #F1F5F9 !important;
-    }
-    html[data-theme="dark"] .clay-card {
-      background: #151F34 !important;
-      box-shadow: 12px 16px 32px rgba(2, 6, 23, 0.55), inset 2px 3px 8px rgba(255, 255, 255, 0.06), inset -4px -6px 12px rgba(2, 6, 23, 0.5) !important;
-    }
-    html[data-theme="dark"] .clay-inset {
-      background: #0F172A !important;
-      color: #F8FAFC !important;
-      box-shadow: inset 4px 5px 10px rgba(2, 6, 23, 0.65), inset -2px -3px 6px rgba(255, 255, 255, 0.04) !important;
-    }
-    html[data-theme="dark"] .clay-btn-secondary {
-      background: #1E293B !important;
-      color: #E2E8F0 !important;
-      box-shadow: 6px 8px 16px rgba(2, 6, 23, 0.45), inset 1px 2px 4px rgba(255, 255, 255, 0.08) !important;
-    }
-    html[data-theme="dark"] .text-on-surface { color: #F8FAFC !important; }
-    html[data-theme="dark"] .text-on-surface-variant { color: #94A3B8 !important; }
-
     /* Moving Clay Background Objects */
     .clay-orb-blue {
       background: radial-gradient(circle at 32% 28%, #FFFFFF 0%, #BFDBFE 45%, #93C5FD 100%);
@@ -205,7 +184,7 @@
   </style>
   <script>
     (function() {
-      var saved = localStorage.getItem("clay_theme");
+      var saved = localStorage.getItem("clay_theme") || localStorage.getItem("forge_theme");
       if (saved === "dark") {
         document.documentElement.setAttribute("data-theme", "dark");
       }
@@ -234,8 +213,8 @@
         </a>
 
         <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-          <button type="button" id="theme-toggle-btn" class="clay-btn-secondary w-9 h-9 sm:w-10 sm:h-10 rounded-clay-sm flex items-center justify-center text-on-surface-variant hover:text-on-surface" aria-label="Toggle theme" title="Switch theme">
-            <span class="material-symbols-outlined text-lg" aria-hidden="true">dark_mode</span>
+          <button type="button" id="theme-toggle-btn" class="clay-btn-secondary w-9 h-9 sm:w-10 sm:h-10 rounded-clay-sm flex items-center justify-center text-on-surface-variant hover:text-on-surface" aria-label="Switch to dark mode" title="Switch to dark mode">
+            <span data-theme-icon class="material-symbols-outlined text-lg" aria-hidden="true">dark_mode</span>
           </button>
           <a href="{{ url_for('main.dashboard') }}" class="clay-btn-secondary inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-clay-sm text-on-surface font-body text-label-lg" title="Dashboard" aria-label="Dashboard">
             <span class="material-symbols-outlined text-base text-primary" aria-hidden="true">dashboard</span>
@@ -346,15 +325,7 @@
       }, 4000);
     });
 
-    var themeToggleBtn = document.getElementById("theme-toggle-btn");
-    if (themeToggleBtn) {
-      themeToggleBtn.addEventListener("click", function() {
-        var currentTheme = document.documentElement.getAttribute("data-theme") || "light";
-        var nextTheme = currentTheme === "dark" ? "light" : "dark";
-        document.documentElement.setAttribute("data-theme", nextTheme);
-        localStorage.setItem("clay_theme", nextTheme);
-      });
-    }
   </script>
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 </body>
 </html>

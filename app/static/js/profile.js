@@ -28,14 +28,16 @@ document.querySelectorAll("[data-flash-toast]").forEach((toast) => {
     }, 4000);
 });
 
-// Theme Toggle Handler
+// Theme Toggle Handler (synced with clay_theme)
 const themeToggleBtn = document.getElementById("theme-toggle-btn");
-if (themeToggleBtn) {
+if (themeToggleBtn && themeToggleBtn.dataset.themeBound !== "1") {
+    themeToggleBtn.dataset.themeBound = "1";
     themeToggleBtn.addEventListener("click", () => {
         const currentTheme = document.documentElement.getAttribute("data-theme") || "dark";
         const nextTheme = currentTheme === "dark" ? "light" : "dark";
         document.documentElement.setAttribute("data-theme", nextTheme);
         localStorage.setItem("forge_theme", nextTheme);
+        localStorage.setItem("clay_theme", nextTheme);
     });
 }
 

@@ -1,0 +1,159 @@
+/* Unified Dark Mode Overrides for Claymorphism UI */
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] body {
+  background-color: #0B1120 !important;
+  color: #F1F5F9 !important;
+}
+
+html[data-theme="dark"] .clay-card,
+html[data-theme="dark"] .ai-gen-card,
+html[data-theme="dark"] .validation-toast {
+  background: #151F34 !important;
+  color: #F8FAFC !important;
+  border-color: rgba(148, 163, 184, 0.18) !important;
+  box-shadow:
+    12px 16px 32px rgba(2, 6, 23, 0.58),
+    inset 2px 3px 8px rgba(255, 255, 255, 0.06),
+    inset -4px -6px 12px rgba(2, 6, 23, 0.55) !important;
+}
+
+html[data-theme="dark"] .clay-card-soft,
+html[data-theme="dark"] .repeatable-card,
+html[data-theme="dark"] .tag,
+html[data-theme="dark"] .ai-stage-item {
+  background: #1E293B !important;
+  color: #F8FAFC !important;
+  box-shadow:
+    6px 8px 18px rgba(2, 6, 23, 0.42),
+    inset 2px 2px 6px rgba(255, 255, 255, 0.05),
+    inset -3px -4px 8px rgba(2, 6, 23, 0.45) !important;
+}
+
+html[data-theme="dark"] .clay-inset,
+html[data-theme="dark"] .form-input-control,
+html[data-theme="dark"] .skills-chips-list,
+html[data-theme="dark"] .avatar-placeholder-circle,
+html[data-theme="dark"] .ai-gen-progress-track {
+  background: #0F172A !important;
+  color: #F8FAFC !important;
+  color-scheme: dark;
+  box-shadow:
+    inset 4px 5px 10px rgba(2, 6, 23, 0.72),
+    inset -2px -3px 6px rgba(255, 255, 255, 0.04) !important;
+}
+
+html[data-theme="dark"] select.clay-inset option,
+html[data-theme="dark"] select.form-input-control option {
+  background-color: #0F172A;
+  color: #F8FAFC;
+}
+
+html[data-theme="dark"] .clay-btn-secondary,
+html[data-theme="dark"] .btn-secondary,
+html[data-theme="dark"] .btn-upload-action,
+html[data-theme="dark"] .wizard-step-tab:not(.is-active) {
+  background: #1E293B !important;
+  color: #E2E8F0 !important;
+  box-shadow:
+    6px 8px 16px rgba(2, 6, 23, 0.45),
+    inset 1px 2px 4px rgba(255, 255, 255, 0.08),
+    inset -2px -3px 6px rgba(2, 6, 23, 0.45) !important;
+}
+
+html[data-theme="dark"] .clay-btn-secondary:hover,
+html[data-theme="dark"] .btn-secondary:hover,
+html[data-theme="dark"] .btn-upload-action:hover,
+html[data-theme="dark"] .wizard-step-tab:not(.is-active):hover {
+  background: #273549 !important;
+  color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] .wizard-step-tab:not(.is-active) .step-num {
+  background: #0F172A !important;
+  color: #94A3B8 !important;
+}
+
+html[data-theme="dark"] .clay-badge-mint {
+  background: rgba(16, 185, 129, 0.18) !important;
+  color: #6EE7B7 !important;
+  box-shadow: inset 1px 1px 4px rgba(255, 255, 255, 0.08) !important;
+}
+
+html[data-theme="dark"] .clay-badge-blue {
+  background: rgba(59, 130, 246, 0.2) !important;
+  color: #93C5FD !important;
+  box-shadow: inset 1px 1px 4px rgba(255, 255, 255, 0.08) !important;
+}
+
+html[data-theme="dark"] .clay-badge-coral {
+  background: rgba(249, 115, 22, 0.2) !important;
+  color: #FDBA74 !important;
+  box-shadow: inset 1px 1px 4px rgba(255, 255, 255, 0.08) !important;
+}
+
+html[data-theme="dark"] .clay-badge-slate {
+  background: rgba(148, 163, 184, 0.18) !important;
+  color: #CBD5E1 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] .save-state-badge[data-state="saving"] {
+  background: rgba(59, 130, 246, 0.2) !important;
+  color: #93C5FD !important;
+}
+
+html[data-theme="dark"] .save-state-badge[data-state="error"] {
+  background: rgba(249, 115, 22, 0.2) !important;
+  color: #FDBA74 !important;
+}
+
+html[data-theme="dark"] .clay-orb-blue,
+html[data-theme="dark"] .clay-orb-mint,
+html[data-theme="dark"] .clay-orb-coral,
+html[data-theme="dark"] .clay-pill-float {
+  opacity: 0.22 !important;
+}
+
+html[data-theme="dark"] .text-on-surface,
+html[data-theme="dark"] .form-group-field label,
+html[data-theme="dark"] .repeatable-card-title-box h3,
+html[data-theme="dark"] .custom-checkbox-label,
+html[data-theme="dark"] .ai-gen-title,
+html[data-theme="dark"] .validation-toast-title {
+  color: #F8FAFC !important;
+}
+
+html[data-theme="dark"] .text-on-surface-variant,
+html[data-theme="dark"] .ai-gen-status-text,
+html[data-theme="dark"] .validation-toast-message {
+  color: #94A3B8 !important;
+}
+
+html[data-theme="dark"] .text-on-secondary-soft,
+html[data-theme="dark"] .text-secondary {
+  color: #5EEAD4 !important;
+}
+
+html[data-theme="dark"] .text-primary {
+  color: #93C5FD !important;
+}
+
+html[data-theme="dark"] .text-accent-coral {
+  color: #FDBA74 !important;
+}
+
+html[data-theme="dark"] .repeatable-card-header {
+  border-bottom-color: rgba(148, 163, 184, 0.2) !important;
+}
+
+html[data-theme="dark"] .typing-status {
+  color: #93C5FD !important;
+}
+
+html[data-theme="dark"] .spinner-sm {
+  border-color: rgba(147, 197, 253, 0.25);
+  border-top-color: #93C5FD;
+}

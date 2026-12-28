@@ -1334,16 +1334,7 @@ const startBuilder = () => {
         }, 4000);
     });
 
-    // Theme Toggle Handler
-    const themeToggleBtn = document.getElementById("theme-toggle-btn");
-    if (themeToggleBtn) {
-        themeToggleBtn.addEventListener("click", () => {
-            const currentTheme = document.documentElement.getAttribute("data-theme") || "dark";
-            const nextTheme = currentTheme === "dark" ? "light" : "dark";
-            document.documentElement.setAttribute("data-theme", nextTheme);
-            localStorage.setItem("forge_theme", nextTheme);
-        });
-    }
+    // Theme toggle is handled globally by static/js/theme.js
 };
 
 if (document.readyState === "loading") {

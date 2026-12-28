@@ -81,7 +81,7 @@ class GeminiResponseError(GeminiServiceError):
 
 def _get_gemini_config():
     api_key = current_app.config.get("GEMINI_API_KEY")
-    model = current_app.config.get("GEMINI_MODEL", "gemini-3.6-flash")
+    model = current_app.config.get("GEMINI_MODEL", "gemini-4.0-flash")
     if not api_key:
         raise GeminiConfigurationError("GEMINI_API_KEY is not configured.")
     return api_key, model
@@ -127,11 +127,11 @@ def _call_gemini_with_fallback(client, prompt, config, primary_model: str):
     """Call Gemini with immediate model fallback when encountering 503 high demand spikes or 429 free-tier quota limits."""
     candidate_models = [primary_model]
     for fallback in [
-        "gemini-3.5-flash-lite",
-        "gemini-3.5-flash",
-        "gemini-3.6-flash",
-        "gemini-3.7-flash",
+        "gemini-4.0-flash",
+        "gemini-4-flash",
         "gemini-flash-latest",
+        "gemini-3.7-flash",
+        "gemini-3.6-flash",
     ]:
         if fallback not in candidate_models:
             candidate_models.append(fallback)
@@ -1342,7 +1342,7 @@ def get_gemini_diagnostic():
         api_key, model = _get_gemini_config()
     except GeminiConfigurationError:
         api_key = None
-        model = current_app.config.get("GEMINI_MODEL", "gemini-3.6-flash")
+        model = current_app.config.get("GEMINI_MODEL", "gemini-4.0-flash")
     try:
         from google import genai
         sdk_installed = True
