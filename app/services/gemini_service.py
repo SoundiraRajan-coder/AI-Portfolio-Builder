@@ -464,13 +464,14 @@ DOMAIN_IMAGE_POOLS = {
         "https://images.unsplash.com/photo-1555774698-0b77e0d5fac6?w=900&auto=format&fit=crop&q=80",  # Mobile application interface testing
     ],
     "nlp_llm_ai": [
-        "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=900&auto=format&fit=crop&q=80",  # Neural network 3D flow & generative AI
-        "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=900&auto=format&fit=crop&q=80",  # AI glowing neural core
-        "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=900&auto=format&fit=crop&q=80",  # Connected node graph & deep learning
+        "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=900&auto=format&fit=crop&q=80",  # AI neural network & intelligent system visualization
         "https://images.unsplash.com/photo-1555255707-c07966088b7b?w=900&auto=format&fit=crop&q=80",  # Deep learning AI silicon microprocessor architecture
+        "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=900&auto=format&fit=crop&q=80",  # AI glowing neural core
+        "https://images.unsplash.com/photo-1518770660439-4636190af475?w=900&auto=format&fit=crop&q=80",  # High-tech processor & AI computing hardware
     ],
     "web_saas": [
         "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=900&auto=format&fit=crop&q=80",  # Modern SaaS web platform dashboard
+        "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=900&auto=format&fit=crop&q=80",  # Modern dark code editor & full-stack web engineering
         "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?w=900&auto=format&fit=crop&q=80",  # Clean responsive web application
         "https://images.unsplash.com/photo-1522542550221-31fd19575a2d?w=900&auto=format&fit=crop&q=80",  # Modern web UI/UX layout
     ],
@@ -533,21 +534,21 @@ def _match_project_domain(text: str) -> str:
     # 12. Cybersecurity
     if _has_keyword(text, ["security", "cyber", "cybersecurity", "auth", "authentication", "penetration", "vulnerability", "shield", "firewall", "hacker", "encryption", "oauth", "jwt"]):
         return "cybersecurity"
-    # 13. Cloud & DevOps & Backend
-    if _has_keyword(text, ["cloud", "devops", "docker", "kubernetes", "k8s", "aws", "gcp", "azure", "server", "backend", "microservice", "ci/cd", "pipeline", "linux", "database", "sql", "postgresql", "mysql", "mongodb", "redis"]):
-        return "cloud_backend"
-    # 14. Data Analytics & Science
-    if _has_keyword(text, ["analytics", "dashboard", "data analysis", "data science", "metrics", "visualization", "tableau", "power bi", "pandas", "numpy", "matplotlib", "seaborn", "charts", "reporting", "bi"]):
-        return "data_analytics"
-    # 15. Mobile App
-    if _has_keyword(text, ["mobile", "android", "ios", "flutter", "react native", "swift", "kotlin", "smartphone", "iphone", "apk", "mobile app"]):
-        return "mobile"
-    # 16. NLP & LLM & AI
+    # 13. Web & SaaS & Full-Stack Platforms
+    if _has_keyword(text, ["portfolio", "website", "web app", "web platform", "web", "portal", "react", "vue", "angular", "next.js", "nextjs", "nuxt", "flask", "django", "full stack", "full-stack", "fullstack", "frontend", "saas", "tailwind", "css", "html", "ui/ux", "landing page", "builder"]):
+        return "web_saas"
+    # 14. NLP & LLM & AI
     if _has_keyword(text, ["nlp", "llm", "gpt", "gemini", "langchain", "transformer", "chatbot", "chat", "conversational", "rag", "vector database", "embedding", "prompt engineering", "ai model", "artificial intelligence", "deep learning", "neural", "pytorch", "tensorflow", "keras"]):
         return "nlp_llm_ai"
-    # 17. Web & SaaS
-    if any(k in t for k in ["web", "website", "portal", "react", "vue", "angular", "next.js", "nextjs", "nuxt", "full stack", "fullstack", "frontend", "saas", "platform", "tailwind", "css", "html", "ui/ux", "landing page"]):
-        return "web_saas"
+    # 15. Data Analytics & Science
+    if _has_keyword(text, ["analytics", "dashboard", "data analysis", "data science", "metrics", "visualization", "tableau", "power bi", "pandas", "numpy", "matplotlib", "seaborn", "charts", "reporting", "bi"]):
+        return "data_analytics"
+    # 16. Mobile App
+    if _has_keyword(text, ["mobile", "android", "ios", "flutter", "react native", "swift", "kotlin", "smartphone", "iphone", "apk", "mobile app"]):
+        return "mobile"
+    # 17. Cloud & DevOps & Backend
+    if _has_keyword(text, ["cloud", "devops", "docker", "kubernetes", "k8s", "aws", "gcp", "azure", "server", "backend", "microservice", "ci/cd", "pipeline", "linux", "database", "sql", "postgresql", "mysql", "mongodb", "redis"]):
+        return "cloud_backend"
     # 18. General Software Fallback
     return "software_general"
 
@@ -567,13 +568,18 @@ def _resolve_project_images(projects: list[dict]) -> list[dict]:
         existing_img = p_copy.get("image_url") or p_copy.get("photo_url") or p_copy.get("image")
         if existing_img and isinstance(existing_img, str) and existing_img.strip():
             clean_url = existing_img.strip()
-            # If user had the legacy puppy URL or an unstable pollinations.ai URL, replace it
-            if "photo-1507146426996-ef05306b995a" in clean_url or "pollinations.ai" in clean_url:
-                clean_url = DOMAIN_IMAGE_POOLS["computer_vision"][0]
-            p_copy["image_url"] = clean_url
-            used_images.add(clean_url)
-            enhanced_projects.append(p_copy)
-            continue
+            # Replace legacy puppy, unstable pollinations.ai, or abstract purple texture URLs by re-resolving from project text
+            if (
+                "photo-1507146426996-ef05306b995a" in clean_url
+                or "pollinations.ai" in clean_url
+                or "photo-1618005182384-a83a8bd57fbe" in clean_url
+            ):
+                clean_url = ""
+            if clean_url:
+                p_copy["image_url"] = clean_url
+                used_images.add(clean_url)
+                enhanced_projects.append(p_copy)
+                continue
 
         text_corpus = (
             f"{p_copy.get('name', '')} {p_copy.get('title', '')} "
@@ -755,8 +761,9 @@ def generate_creative_portfolio_html(wizard_data: dict, design_prompt: str) -> s
         f"   - Brand (Left): `<a href=\"#hero\" class=\"flex items-center gap-3 font-bold text-lg sm:text-xl text-white\"><span class=\"w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-600 flex items-center justify-center text-white text-sm font-extrabold shadow-lg\">{''.join([p[0].upper() for p in clean_profile.get('name', 'Portfolio').split()[:2]])}</span><span class=\"tracking-tight font-display\">{clean_profile.get('name')}</span></a>`\n"
         "   - Nav Links (Center): `<div class=\"hidden md:flex items-center gap-6 lg:gap-8 text-sm font-medium text-slate-300\"><a href=\"#about\" class=\"hover:text-emerald-400 transition-colors\">About</a><a href=\"#skills\" class=\"hover:text-emerald-400 transition-colors\">Skills</a><a href=\"#projects\" class=\"hover:text-emerald-400 transition-colors\">Projects</a><a href=\"#experience\" class=\"hover:text-emerald-400 transition-colors\">Experience</a><a href=\"#education\" class=\"hover:text-emerald-400 transition-colors\">Education</a><a href=\"#contact\" class=\"hover:text-emerald-400 transition-colors\">Contact</a></div>`\n"
         "   - Action CTA (Right): 'Let's Talk' button and CV download if resume exists.\n"
-        "   - Mobile Menu Button: `<button id=\"mobile-menu-btn\" class=\"md:hidden text-slate-300 hover:text-white p-2 text-xl\"><i class=\"fa-solid fa-bars\"></i></button>`\n\n"
-        "2. HERO SECTION (<section id=\"hero\" class=\"relative pt-32 sm:pt-40 pb-20 sm:pb-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto min-h-[90vh] flex items-center overflow-hidden\">\n"
+        "   - Mobile Menu Button: `<button id=\"mobile-menu-btn\" type=\"button\" class=\"md:hidden text-slate-300 hover:text-white p-2 text-xl\" aria-label=\"Toggle menu\"><i class=\"fa-solid fa-bars\"></i></button>`\n"
+        "   - Mobile Dropdown Drawer: `<div id=\"mobile-menu\" class=\"hidden md:hidden fixed inset-x-4 top-20 z-50 rounded-2xl p-5 flex flex-col gap-3 shadow-2xl\">` with vertical `block w-full py-2` links. NEVER render mobile menu links inline or visible by default!\n\n"
+        "2. HERO SECTION (<section id=\"hero\" class=\"relative pt-28 sm:pt-36 pb-20 sm:pb-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto min-h-[90vh] flex items-center overflow-hidden\">\n"
         "   - Ambient background glow orb matching the color theme.\n"
         "   - 2-Column Grid Layout: `<div class=\"grid grid-cols-1 lg:grid-cols-12 gap-12 items-center w-full relative z-10\">` (Text on lg:col-span-7, Photo on lg:col-span-5).\n"
         "   - Status indicator pill with animated pulse dot.\n"
@@ -909,7 +916,7 @@ def edit_portfolio_html_with_ai(current_html: str, user_instruction: str, wizard
         "     * Cloud / DevOps / Server: https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=900&auto=format&fit=crop&q=80\n"
         "     * Data Analytics / Dashboard: https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=900&auto=format&fit=crop&q=80\n"
         "     * Web / SaaS: https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=900&auto=format&fit=crop&q=80\n"
-        "     * AI / Neural / LLM: https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=900&auto=format&fit=crop&q=80\n"
+        "     * AI / Neural / LLM: https://images.unsplash.com/photo-1677442136019-21780ecad995?w=900&auto=format&fit=crop&q=80\n"
         "     * Software Engineering: https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=900&auto=format&fit=crop&q=80\n\n"
         "4. PRESERVE all existing data, sections, and links unless explicitly asked to modify them.\n"
         "5. STRICT NO EMOJIS in code.\n\n"
@@ -1123,7 +1130,25 @@ def _extract_and_sanitize_html(text: str) -> str:
         '    opacity: 1 !important;\n'
         '    transform: translateY(0) !important;\n'
         '  }\n'
+        '  @media (max-width: 767px) {\n'
+        '    #mobile-menu.hidden, [data-mobile-menu].hidden, .mobile-menu.hidden {\n'
+        '      display: none !important;\n'
+        '    }\n'
+        '    #mobile-menu:not(.hidden), [data-mobile-menu]:not(.hidden), .mobile-menu:not(.hidden) {\n'
+        '      display: flex !important;\n'
+        '      flex-direction: column !important;\n'
+        '      gap: 0.5rem !important;\n'
+        '    }\n'
+        '    #mobile-menu a, [data-mobile-menu] a, .mobile-menu a {\n'
+        '      display: block !important;\n'
+        '      width: 100% !important;\n'
+        '      padding: 0.5rem 0.25rem !important;\n'
+        '    }\n'
+        '  }\n'
         '  @media (max-width: 640px) {\n'
+        '    #hero, main > section:first-of-type {\n'
+        '      padding-top: 6.75rem !important;\n'
+        '    }\n'
         '    .p-8, .p-10, .p-12, .p-16 {\n'
         '      padding: 1.25rem !important;\n'
         '    }\n'
@@ -1176,12 +1201,18 @@ def _extract_and_sanitize_html(text: str) -> str:
         '\n'
         '      if (menuBtn && menu) {\n'
         '        menuBtn.setAttribute("type", "button");\n'
+        '        // Ensure mobile menu starts closed and stacked vertically so it never overlaps the hero on load\n'
+        '        menu.classList.add("hidden");\n'
+        '        menu.style.display = "none";\n'
+        '        menuBtn.setAttribute("aria-expanded", "false");\n'
+        '\n'
         '        menuBtn.addEventListener("click", function(e) {\n'
         '          e.stopPropagation();\n'
         '          var isHidden = menu.classList.contains("hidden") || menu.style.display === "none";\n'
         '          if (isHidden) {\n'
         '            menu.classList.remove("hidden");\n'
-        '            menu.style.display = "block";\n'
+        '            menu.style.display = "flex";\n'
+        '            menu.style.flexDirection = "column";\n'
         '            menuBtn.setAttribute("aria-expanded", "true");\n'
         '          } else {\n'
         '            menu.classList.add("hidden");\n'
